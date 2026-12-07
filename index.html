@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Univers 3D – Explore les systèmes planétaires</title>
+<meta name="description" content="Explore en 3D le système solaire, Proxima Centauri, TRAPPIST-1, Kepler-90, l’étoile de Barnard, TOI-700 et 55 Cancri. Données NASA, graphismes adaptés à ton appareil.">
+<meta name="theme-color" content="#060912">
+<meta property="og:title" content="Univers 3D">
+<meta property="og:description" content="Voyage en 3D à travers 7 systèmes planétaires, du système solaire à des étoiles lointaines.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23060912'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%234cc3ff'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%238f7bff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#060912;--s1:#111a2b;--s2:#18243a;--line:#ffffff14;--fg:#f4f7fb;--mut:#8a98b0;--acc:#4cc3ff;--ease:cubic-bezier(.22,.8,.26,1);--spring:cubic-bezier(.3,1.45,.5,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+h1{margin:0;font-size:clamp(30px,8vw,40px);letter-spacing:-.02em;font-weight:800;background:linear-gradient(90deg,#4cc3ff,#8f7bff,#ff8fb1,#4cc3ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 10s linear infinite}
+.sub{color:var(--mut);margin:8px 0 0}
+@keyframes sh{to{background-position:300% 0}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes tw{50%{opacity:.15}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.rp{position:relative;overflow:hidden}
+.rpl{position:absolute;border-radius:50%;background:#fff;opacity:.16;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+.tap{transition:transform .22s var(--spring)}.tap:active{transform:scale(.96)}
+.bg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(90% 55% at 15% 0%,#1a2a5a66,transparent 70%),radial-gradient(80% 50% at 100% 100%,#3a1f5a55,transparent 70%)}
+.st i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:tw 3.2s ease-in-out infinite}
+/* intro */
+#intro{position:fixed;inset:0;z-index:30;overflow-y:auto;display:flex;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 20px);background:radial-gradient(ellipse at 50% 30%,#0e1636f2,#060912fa 75%);transition:opacity .8s}
+#intro.done{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#warp{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.icn{position:relative;z-index:1;margin:auto;text-align:center;max-width:440px;transition:opacity .5s,transform 1.3s cubic-bezier(.4,0,1,.6)}
+#intro.go .icn{opacity:0;transform:scale(1.6);pointer-events:none}
+.logo{position:relative;width:76px;height:76px;margin:0 auto 14px;animation:up .7s var(--ease) both}
+.logo b{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#4cc3ff 45%,#1a3a8a);box-shadow:0 0 26px #4cc3ff88}
+.logo i{position:absolute;inset:6px;border:1.5px solid #ffffff30;border-radius:50%;animation:spin 7s linear infinite}
+.logo i::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ff8fb1;box-shadow:0 0 12px #ff8fb1}
+.icn h1{animation:sh 10s linear infinite,up .7s .08s var(--ease) both}
+.icn .sub{animation:up .7s .16s var(--ease) both}
+.steps{display:grid;gap:8px;margin:22px 0 24px;text-align:left}
+.step{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:16px;background:var(--s1);animation:up .6s var(--ease) both;animation-delay:calc(.3s + var(--i)*.09s)}
+.si{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#4cc3ff1f;color:var(--acc);flex:none}
+.step b{display:block;font-size:14px}.step div span{color:var(--mut);font-size:12.5px}
+.cta{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:16px;font-weight:700;font-size:16px;color:#04101d;background:linear-gradient(120deg,#4cc3ff,#8f7bff);animation:up .6s .75s var(--ease) both}
+.cta:active{transform:scale(.95)}
+#flash{position:fixed;inset:0;z-index:31;background:radial-gradient(circle,#fff 0%,#bfe3ff 45%,#4c6bff 100%);opacity:0;pointer-events:none;transition:opacity .8s}
+#flash.on{opacity:1;transition:opacity .3s}
+/* menu */
+#menu,#viewer{position:fixed;inset:0;will-change:transform}
+#menu{overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 14px calc(env(safe-area-inset-bottom,0px) + 22px);transition:transform .38s var(--ease),opacity .38s var(--ease),visibility 0s}
+body.in-view #menu{transform:translateX(-26%);opacity:.3;pointer-events:none;visibility:hidden;transition:transform .38s var(--ease),opacity .38s var(--ease),visibility 0s .38s}
+body.intro #menu .row,body.intro #menu .mh,body.intro #menu .acts{animation:none;opacity:0}
+.mh{text-align:center;margin:6px 0 20px;animation:up .5s var(--ease) both}
+#list{display:grid;gap:8px;max-width:560px;margin:0 auto}
+.row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:var(--s1);animation:up .5s var(--ease) both;animation-delay:calc(.08s + var(--i)*.06s)}
+.av{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:#0a1020}
+.av b{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 50%,#000a 140%);box-shadow:0 0 14px var(--c)}
+.av i{position:absolute;border:1px solid #ffffff26;border-radius:50%;animation:spin linear infinite}
+.av i::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff}
+.mid{flex:1;min-width:0}.mid .t{font-weight:700;font-size:16px}.mid .s{color:var(--mut);font-size:13px}
+.meta{flex:none;font-size:12px;color:var(--c);text-align:right;max-width:84px}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px auto 0;animation:up .5s .45s var(--ease) both}
+.act{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;background:var(--s2);font-size:14px;font-weight:600;transition:background .25s,transform .22s var(--spring)}
+.act:active{transform:scale(.95)}.act.on{background:#1c3b57;color:var(--acc)}.act .ic{width:19px;height:19px}
+.foot{text-align:center;color:var(--mut);font-size:11px;margin:18px auto 0;max-width:420px}
+/* viewer */
+#viewer{visibility:hidden;transform:translateX(100%);background:var(--bg);transition:transform .38s var(--ease),visibility 0s .38s}
+body.in-view #viewer{visibility:visible;transform:none;transition:transform .38s var(--ease),visibility 0s}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;font-size:11px;padding:2px 8px;border-radius:99px;background:#060912cc;border:1px solid var(--line);white-space:nowrap;display:none;will-change:transform}
+.vbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 18px;background:linear-gradient(#060912f2,#060912b0 65%,transparent)}
+.ttl{flex:1;min-width:0;padding:0 4px}.ttl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .25s,transform .22s var(--spring),color .25s}
+.ib:active{background:#ffffff1f;transform:scale(.9)}.ib.on{color:var(--acc);background:#4cc3ff22}.ib.sm{width:36px;height:36px}
+#speeds{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}#speeds::-webkit-scrollbar{display:none}
+.seg{flex:none;height:32px;min-width:42px;padding:0 12px;border-radius:99px;background:#111a2bdd;font-size:13px;font-weight:600;display:grid;place-items:center;transition:background .25s,color .25s,transform .22s var(--spring)}
+.seg:active{transform:scale(.93)}.seg.on{background:var(--acc);color:#04101d}.seg .ic{width:16px;height:16px}
+.vbot{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 8px);pointer-events:none}
+#sheet{pointer-events:auto;background:var(--s1);border-radius:22px;padding:8px 16px 14px;margin-bottom:8px;max-height:48vh;overflow-y:auto;transform:translateY(120%);opacity:0;transition:transform .45s var(--spring),opacity .25s;box-shadow:0 -8px 30px #0008}
+#sheet.show{transform:none;opacity:1}
+.grab{width:38px;height:5px;border-radius:5px;background:#ffffff30;margin:0 auto 8px;position:relative;cursor:pointer}.grab::before{content:"";position:absolute;inset:-14px -48px}
+.sb{overflow:hidden;max-height:60vh;transition:max-height .35s var(--ease),opacity .25s}#sheet.min .sb{max-height:0;opacity:0}#sheet.min .sh{margin-bottom:0}#mn .ic{transition:transform .3s var(--spring)}#sheet.min #mn .ic{transform:rotate(180deg)}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.sh b{flex:1;font-size:19px}
+.orb{width:14px;height:14px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#ffffffcc,var(--o,#888) 48%,#000000aa 135%)}
+.sh .orb{width:22px;height:22px}
+.rw{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.rw div{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding:4px 0}
+.rw span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.rw b{font-weight:600;font-size:14px}
+#fact{margin:10px 0;color:#d5ddf0;font-size:14px}
+#aibox{display:flex;gap:6px;margin-top:8px}#aibox[hidden]{display:none}
+#aiq{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--fg);font-size:16px}
+#aia{white-space:pre-wrap;color:#e3e9ff;font-size:14px;margin:8px 0 0}
+#bar{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:99px;background:#111a2bf0;font-size:13.5px;transition:background .25s,box-shadow .25s,transform .22s var(--spring)}
+.chip .ic{width:17px;height:17px}.chip:active{transform:scale(.93)}
+.chip.on{background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--c,var(--acc))}.chip.pop{animation:pop .4s var(--spring)}
+#note{text-align:center;color:var(--mut);font-size:10.5px;margin:6px 0 0;text-shadow:0 1px 6px #000}
+/* feuille modale */
+#scrim{position:fixed;inset:0;z-index:25;background:#000a;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#scrim.show{opacity:1;visibility:visible;transition:opacity .3s}
+#modal{position:fixed;left:0;right:0;bottom:0;z-index:26;max-width:560px;margin:0 auto;max-height:80vh;overflow-y:auto;background:var(--s1);border-radius:24px 24px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateY(105%);transition:transform .42s var(--spring)}
+#modal.show{transform:none}
+#modal h3{margin:4px 0 12px;font-size:20px}
+.rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:14px;background:var(--s2);animation:up .4s var(--ease) both;animation-delay:calc(var(--i,0)*.05s)}
+.ri{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#ffb34726;color:#ffb347;flex:none}
+.rec div{flex:1;min-width:0}.rec b{display:block;font-size:14px}.rec div span{color:var(--mut);font-size:12.5px}.rec .ic:last-child{color:var(--mut);width:18px;height:18px}
+.qo{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:8px;border-radius:14px;background:var(--s2);transition:background .25s}
+.qo.ok{background:#1d6b47}.qo.ko{background:#7a2a38;animation:shake .35s}
+.qp{color:var(--mut);font-size:12px;margin-bottom:4px}.qq{font-size:17px;font-weight:650;margin-bottom:12px}
+.score{font-size:54px;font-weight:800;text-align:center;color:var(--acc);animation:pop .5s var(--spring)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:40;transform:translate(-50%,20px);background:#222f45;padding:10px 16px;border-radius:14px;font-size:13.5px;max-width:86%;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--spring)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:6px;border-radius:14px;background:var(--s2);transition:box-shadow .25s,background .25s}
+.opt div{flex:1;min-width:0}.opt b{display:block;font-size:15px}.opt div span{color:var(--mut);font-size:12.5px}
+.opt.on{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.ck{width:20px;height:20px;border-radius:50%;border:2px solid #ffffff30;flex:none;transition:border-color .25s,background .25s}
+.opt.on .ck{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 42%,transparent 48%)}
+.fpsl{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+noscript p{color:#fff;text-align:center;padding:40px 20px}
+.lgh{color:var(--mut);font-size:12px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.06em;animation:up .6s .25s var(--ease) both}
+.langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;animation:up .6s .3s var(--ease) both}
+.lg{padding:8px 13px;border-radius:99px;background:var(--s1);font-size:13.5px;transition:background .25s,box-shadow .25s,transform .22s var(--spring)}
+.lg.on{background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="intro">
+<noscript><p>Ce site a besoin de JavaScript pour afficher l’univers en 3D.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-snd0" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="i-snd1" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM6 5H4v2a3 3 0 0 0 3 3M18 5h2v2a3 3 0 0 1-3 3M12 13v4M8 20h8"/></symbol>
+<symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+<symbol id="i-gfx" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+</defs></svg>
+<div class="bg"><div class="st" id="st"></div></div>
+<section id="intro"><canvas id="warp"></canvas>
+  <div class="icn">
+    <div class="logo"><b></b><i></i></div>
+    <h1>Univers 3D</h1>
+    <p class="sub" data-t="intro_sub">Explore des systèmes planétaires en 3D, du nôtre jusqu’à des étoiles situées à des milliers d’années-lumière</p>
+    <p class="lgh" data-t="lang_h">Langue</p><div class="langs" id="langs"></div>
+    <div class="steps">
+      <div class="step" style="--i:0"><span class="si" data-ic="move"></span><div><b data-t="s1t">Glisse et pince</b><span data-t="s1d">Tourne autour du système, zoome avec deux doigts</span></div></div>
+      <div class="step" style="--i:1"><span class="si" data-ic="planet"></span><div><b data-t="s2t">Touche une planète</b><span data-t="s2d">La caméra la suit et sa fiche s’ouvre</span></div></div>
+      <div class="step" style="--i:2"><span class="si" data-ic="clock"></span><div><b data-t="s3t">Contrôle le temps</b><span data-t="s3d">Du temps réel jusqu’à 1 an par seconde</span></div></div>
+      <div class="step" style="--i:3"><span class="si" data-ic="compass"></span><div><b data-t="s4t">Change de système</b><span data-t="s4d">Reviens au menu quand tu veux pour voyager ailleurs</span></div></div>
+    </div>
+    <button id="go" class="cta rp" type="button"><span data-t="cta">Entrer dans le cosmos</span><span data-ic="arrow"></span></button>
+  </div>
+</section>
+<div id="flash"></div>
+<main id="menu">
+  <div class="mh"><h1>Univers 3D</h1><p class="sub" data-t="menu_sub">Choisis un système à explorer</p></div>
+  <div id="list"></div>
+  <div class="acts">
+    <button class="act rp" id="bRec" type="button"><span data-ic="trophy"></span><span data-t="records">Records</span></button>
+    <button class="act rp" id="bQuiz" type="button"><span data-ic="quiz"></span><span data-t="quiz">Quiz</span></button>
+    <button class="act rp" id="bLang" type="button"><span data-ic="globe"></span><span data-t="lang_h">Langue</span></button>
+    <button class="act rp" id="bGfx" type="button"><span data-ic="gfx"></span><span data-t="gfx">Graphismes</span></button>
+    <button class="act rp" id="bSnd" type="button"><span id="bSndI" data-ic="snd0"></span><span data-t="sound">Son</span></button>
+  </div>
+  <p class="foot" data-t="foot">Tailles et distances compressées pour rester lisibles · Données : NASA et publications scientifiques · Couleurs des exoplanètes : illustrations, jamais observées directement</p>
+</main>
+<div id="viewer">
+  <canvas id="cv"></canvas><div id="labels"></div>
+  <div class="vbar">
+    <button class="ib rp" id="back" type="button" aria-label="Retour au menu" data-ic="back"></button>
+    <div class="ttl"><b id="vt"></b><small data-t="hint">Glisse pour tourner · pince pour zoomer</small></div>
+    <button class="ib rp on" id="tNames" type="button" aria-label="Noms des astres" data-ic="tag"></button>
+    <button class="ib rp" id="tTour" type="button" aria-label="Visite guidée" data-ic="play"></button>
+    <button class="ib rp" id="tSnd" type="button" aria-label="Son" data-ic="snd0"></button>
+    <button class="ib rp" id="tGfx" type="button" aria-label="Graphismes" data-ic="gfx"></button>
+  </div>
+  <div id="speeds"></div>
+  <div class="vbot">
+    <div id="sheet"><div class="grab"></div>
+      <div class="sh"><span class="orb" id="so"></span><b id="sn"></b><button class="ib sm rp" id="mn" type="button" aria-label="Réduire la fiche" data-ic="down"></button><button class="ib sm rp" id="x" type="button" aria-label="Fermer" data-ic="close"></button></div>
+      <div class="sb" id="sb"><div class="rw" id="rw"></div><p id="fact"></p>
+      <button class="act rp" id="aib" type="button"><span data-ic="spark"></span><span data-t="ask">Demande à l’IA</span></button>
+      <div id="aibox" hidden><input id="aiq" placeholder="Pose ta question…" data-tp="ask_ph" enterkeyhint="send" autocomplete="off"><button class="act rp" id="aisend" type="button">OK</button></div>
+      <p id="aia"></p></div>
+    </div>
+    <div id="bar"></div><p id="note"></p>
+  </div>
+</div>
+<div id="scrim"></div>
+<div id="modal"><div class="grab"></div><div id="mbody"></div></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},R=Math.random;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function ic(n){return '<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
+[].forEach.call(document.querySelectorAll("[data-ic]"),function(e){e.innerHTML=ic(e.getAttribute("data-ic"));});
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("show");},2800);}
+document.addEventListener("pointerdown",function(e){var t=e.target.closest&&e.target.closest(".rp");if(!t)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=el("span","rpl");d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";t.appendChild(d);setTimeout(function(){d.remove();},600);},{passive:true});
+var T={rock:{b:"#8c8782",blobs:["#6e6a66","#a9a49e","#5f5b57"],n:70,s:5},lava:{b:"#5a2a1e",blobs:["#e0561c","#ff8a2a","#2a1410"],n:50,s:7},sand:{b:"#c19a62",blobs:["#a67c46","#d9b77f"],n:40,s:8},ocean:{b:"#2a5fa0",blobs:["#3c8d4a","#d8d2b8","#4a7fc0"],n:30,s:10,pole:1},ice:{b:"#cfe3ee",blobs:["#a9c7d8","#f2f8fb","#8fb2c6"],n:40,s:8},mint:{b:"#4f8f6a",blobs:["#3b6f52","#7fb596","#2d5a41"],n:40,s:9},dust:{b:"#9c6b4a",blobs:["#7a4f35","#c18a62"],n:45,s:8},gasB:{b:"#5b86c9",bands:["#5b86c9","#4a73b5","#7aa0dc"],blobs:["#2f4f94"],n:3,s:6},gasO:{b:"#d8b48a",bands:["#d8b48a","#b9855a","#e7d3b5","#a8663f"],blobs:["#c0603a"],n:3,s:6},gasY:{b:"#e3cf9f",bands:["#e3cf9f","#cdb685","#efe0b8"]}};
+function SP(n,e,c,tx,re,a,per,o){return Object.assign({n:n,e:e,c:c,tx:tx,re:re,a:a,per:per},o)}
+var SYS=[
+{id:"sol",n:"Système solaire",e:"",c:"#ffb347",sub:"Notre maison · 8 planètes",tag:"0 année-lumière",dm:function(a){return 9+11*Math.pow(a,.55)},cr:130,cmax:240,belt:[25.6,30.6],spd:[["1 j/s",1],["10 j/s",10],["1 an/s",365.25]],sd:10,note:"Tailles et distances compressées · Données : NASA",
+star:{n:"Soleil",e:"",c:"#ffb21f",gc:"255,140,40",star:1,rad:5,rot:600,tx:{b:"#ffb21f",blobs:["#ff8a00","#ffd34d","#ff6a00"],n:60,s:10},x:[["Diamètre","1 392 700 km"],["Âge","~4,6 milliards d’années"],["Distance à la Terre","149,6 M km (1 UA)"],["Rotation","~25 jours (équateur)"],["Gravité","274 m/s²"],["Surface","~5 500 °C"],["Cœur","~15 millions °C"],["Tour de la galaxie","~230 millions d’années"]],f:"Il contient 99,86 % de la masse du système solaire. Sa lumière met environ 8 min 20 s pour atteindre la Terre."},
+planets:[
+SP("Mercure","","#b3aca4",T.rock,.383,.39,88,{rot:1408,d:"4 879 km",s:"57,9 M km (0,39 UA)",y:"88 jours",j:"58,6 jours",g:"3,7 m/s²",t:"167 °C (−180 à 430)",l:"0",f:"Presque sans atmosphère : très chaude le jour, glaciale la nuit. Un jour solaire y dure 176 jours terrestres."}),
+SP("Vénus","","#e3c27a",{b:"#e3c27a",bands:["#d9a95a","#efd9a0","#c9964e"]},.949,.72,224.7,{rot:-5832,tilt:177,d:"12 104 km",s:"108,2 M km (0,72 UA)",y:"224,7 jours",j:"243 jours (rétrograde)",g:"8,87 m/s²",t:"464 °C",l:"0",f:"La planète la plus chaude du système solaire, à cause d’un effet de serre extrême. Elle tourne dans le sens inverse des autres."}),
+SP("Terre","","#4a90e2",T.ocean,1,1,365.25,{rot:23.9,tilt:23.4,moon:1,d:"12 742 km",s:"149,6 M km (1 UA)",y:"365,25 jours",j:"23 h 56",g:"9,81 m/s²",t:"15 °C",l:"1 (la Lune)",f:"Seule planète connue abritant la vie. Environ 71 % de sa surface est recouverte d’eau."}),
+SP("Mars","","#d2693a",{b:"#b5532f",blobs:["#8a3d22","#d08a5e","#9c4626"],n:45,s:9,pole:1},.532,1.52,687,{rot:24.6,tilt:25.2,d:"6 779 km",s:"227,9 M km (1,52 UA)",y:"687 jours",j:"24 h 37",g:"3,71 m/s²",t:"−65 °C",l:"2 (Phobos, Deimos)",f:"Olympus Mons, son volcan, culmine à ~22 km : environ 2,5 fois l’Everest. Sa couleur vient de l’oxyde de fer."}),
+SP("Jupiter","","#d9a066",T.gasO,10.97,5.2,4332.6,{rot:9.9,tilt:3.1,d:"139 820 km",s:"778,5 M km (5,20 UA)",y:"11,86 ans",j:"9 h 56",g:"24,79 m/s²",t:"−110 °C (nuages)",l:"95+ (selon les comptes)",f:"La Grande Tache rouge est une tempête active depuis plus de 150 ans. Jupiter est plus massive que toutes les autres planètes réunies."}),
+SP("Saturne","","#e6d29c",T.gasY,9.14,9.58,10759,{rot:10.6,tilt:26.7,ring:1,d:"116 460 km",s:"1 434 M km (9,58 UA)",y:"29,4 ans",j:"10 h 33",g:"10,44 m/s²",t:"−140 °C",l:"274+ (selon les comptes)",f:"Ses anneaux de glace et de roche sont très larges mais extrêmement fins. Sa densité moyenne est inférieure à celle de l’eau."}),
+SP("Uranus","","#8fe0e8",{b:"#9fe0e6",bands:["#9fe0e6","#8fd2da","#b0eaee"]},3.98,19.2,30687,{rot:-17.2,tilt:97.8,d:"50 724 km",s:"2 871 M km (19,2 UA)",y:"84 ans",j:"17 h 14 (rétrograde)",g:"8,87 m/s²",t:"−195 °C",l:"28+ (selon les comptes)",f:"Elle tourne couchée sur le côté (inclinaison d’environ 98°), ce qui donne des saisons extrêmes de plusieurs années."}),
+SP("Neptune","","#4f6fe8",T.gasB,3.86,30.07,60190,{rot:16.1,tilt:28.3,d:"49 244 km",s:"4 495 M km (30,07 UA)",y:"164,8 ans",j:"16 h 6",g:"11,15 m/s²",t:"−200 °C",l:"16",f:"Ses vents dépassent 2 000 km/h, parmi les plus rapides du système solaire. Elle fut découverte par le calcul avant d’être observée."})]},
+
+{id:"prox",n:"Proxima Centauri",e:"",c:"#ff6b5a",sub:"Le système le plus proche · 2 planètes + 1 candidate",tag:"4,24 années-lumière",dm:function(a){return 6+60*Math.pow(a/1.49,.35)},cr:110,cmax:200,spd:[["1 j/s",1],["10 j/s",10],["1 an/s",365.25]],sd:10,note:"Planètes détectées par vitesse radiale : leur taille réelle est inconnue (tailles illustrées)",
+star:{n:"Proxima Centauri",e:"",c:"#ff5a3c",gc:"255,70,40",star:1,rad:2.6,rot:2000,tx:{b:"#c2412a",blobs:["#8f2a18","#e5603f"],n:40,s:10},x:[["Type","Naine rouge (M5,5)"],["Distance à la Terre","4,24 années-lumière"],["Rayon","~0,15 × le Soleil"],["Masse","~0,12 × le Soleil"],["Surface","~3 040 K (~2 770 °C)"],["Âge","~4,85 milliards d’années"]],f:"L’étoile la plus proche du Soleil, mais invisible à l’œil nu. Elle fait partie du système triple Alpha du Centaure et a de violentes éruptions."},
+planets:[
+SP("Proxima d","","#a88f7a",T.rock,.6,.029,5.12,{vr:.7,x:[["Masse minimale","≥ 0,26 × la Terre"],["Distance à l’étoile","0,029 UA"],["Année","5,12 jours"]],f:"Confirmée en 2022 : la plus petite planète connue autour de Proxima, trop proche de son étoile pour être habitable."}),
+SP("Proxima b","","#5fa8a0",T.mint,1.1,.0485,11.19,{x:[["Masse minimale","≥ 1,07 × la Terre"],["Distance à l’étoile","0,0485 UA"],["Année","11,19 jours"],["Température d’équilibre","~ −39 °C"]],f:"Découverte en 2016, dans la zone habitable. Mais les éruptions de son étoile ont pu détruire son atmosphère : on ne sait pas si elle est habitable."}),
+SP("Proxima c (candidate)","","#8fa6c9",T.ice,2.2,1.49,1928,{x:[["Masse minimale","~7 × la Terre"],["Distance à l’étoile","~1,5 UA"],["Année","~5,3 ans"]],f:"Planète candidate : sa présence reste débattue et n’est pas confirmée. Elle serait froide, loin de son étoile."})]},
+
+{id:"tr1",n:"TRAPPIST-1",e:"",c:"#ff9a3c",sub:"7 planètes de la taille de la Terre",tag:"40,7 années-lumière",dm:function(a){return 5+50*Math.pow(a/.0619,.6)},cr:95,cmax:170,spd:[["1 h/s",1/24],["6 h/s",.25],["1 j/s",1]],sd:.25,note:"Toutes les planètes tiennent à l’intérieur de l’orbite de Mercure · couleurs imaginées",
+star:{n:"TRAPPIST-1",e:"",c:"#ff7a2a",gc:"255,100,30",star:1,rad:2.2,rot:3000,tx:{b:"#b8431f",blobs:["#8a2f14","#e0662f"],n:40,s:10},x:[["Type","Naine rouge ultra-froide (M8)"],["Distance à la Terre","~40,7 années-lumière"],["Rayon","~0,12 × le Soleil"],["Masse","~0,09 × le Soleil"],["Surface","~2 566 K (~2 290 °C)"],["Âge","plus de 7 milliards d’années"]],f:"À peine plus grande que Jupiter mais environ 80 fois plus massive. Ses 7 planètes sont toutes plus proches d’elle que Mercure du Soleil."},
+planets:[
+SP("TRAPPIST-1 b","","#c0553a",T.lava,1.12,.01154,1.51,{d:"~14 200 km",s:"0,0115 UA",y:"1,51 jour",g:"~10,8 m/s²",t:"~ 125 °C (équilibre)",f:"Les mesures du télescope JWST suggèrent qu’elle n’a pas d’atmosphère épaisse."}),
+SP("TRAPPIST-1 c","","#c9803f",T.sand,1.1,.0158,2.42,{d:"~14 000 km",s:"0,0158 UA",y:"2,42 jours",g:"~10,7 m/s²",t:"~ 70 °C (équilibre)",f:"Elle reçoit environ 2 fois plus de lumière que Vénus. JWST suggère aussi une atmosphère mince ou absente."}),
+SP("TRAPPIST-1 d","","#d9b06a",T.sand,.79,.02227,4.05,{d:"~10 000 km",s:"0,0223 UA",y:"4,05 jours",g:"~6,1 m/s²",t:"~ 15 °C (équilibre)",f:"Sa nature (océan, lave, atmosphère épaisse) reste inconnue."}),
+SP("TRAPPIST-1 e","","#3f7fc9",T.ocean,.92,.02925,6.10,{d:"~11 700 km",s:"0,0293 UA",y:"6,10 jours",g:"~8,0 m/s²",t:"~ −22 °C (équilibre)",f:"Dans la zone habitable : de l’eau liquide y serait possible si elle a une atmosphère adaptée."}),
+SP("TRAPPIST-1 f","","#4f9a7a",T.mint,1.05,.03849,9.21,{d:"~13 300 km",s:"0,0385 UA",y:"9,21 jours",g:"~9,3 m/s²",t:"~ −54 °C (équilibre)",f:"Dans la zone habitable, à la limite froide : elle pourrait avoir de l’eau si l’effet de serre est assez fort."}),
+SP("TRAPPIST-1 g","","#9db8cf",T.ice,1.13,.04683,12.35,{d:"~14 400 km",s:"0,0468 UA",y:"12,35 jours",g:"~10,2 m/s²",t:"~ −74 °C (équilibre)",f:"La plus grosse des sept, à peine plus grande que la Terre. Elle est aussi dans la zone habitable."}),
+SP("TRAPPIST-1 h","","#8a8fd0",T.ice,.76,.06189,18.77,{d:"~9 700 km",s:"0,0619 UA",y:"18,77 jours",g:"~5,6 m/s²",t:"~ −105 °C (équilibre)",f:"La plus lointaine et la plus froide : probablement trop froide pour de l’eau liquide en surface."})]},
+
+{id:"k90",n:"Kepler-90",e:"",c:"#ffd24a",sub:"8 planètes comme chez nous",tag:"2 545 années-lumière",dm:function(a){return 12+50*Math.log(a/.074)/Math.log(1.01/.074)},cr:115,cmax:190,spd:[["1 j/s",1],["10 j/s",10],["1 an/s",365.25]],sd:1,note:"Les 8 planètes tiennent dans une distance équivalente à Terre-Soleil · couleurs imaginées",
+star:{n:"Kepler-90",e:"",c:"#ffe08a",gc:"255,220,120",star:1,rad:5,rot:600,tx:{b:"#ffd54a",blobs:["#ffb21f","#fff0a0"],n:50,s:10},x:[["Type","Étoile jaune comme le Soleil (G)"],["Distance à la Terre","~2 545 années-lumière"],["Rayon","~1,2 × le Soleil"],["Surface","~6 080 K"],["Âge","~2 milliards d’années"]],f:"Une étoile semblable au Soleil. Avec le système solaire, c’est le seul système connu avec 8 planètes."},
+planets:[
+SP("Kepler-90 b","","#b38a64",T.dust,1.3,.074,7.008,{d:"~16 500 km",s:"0,074 UA",y:"7,0 jours",f:"Petite planète probablement rocheuse, très proche de son étoile."}),
+SP("Kepler-90 c","","#c7733f",T.lava,1.25,.089,8.72,{d:"~15 900 km",s:"0,089 UA",y:"8,7 jours",f:"Une super-Terre brûlante, probablement rocheuse."}),
+SP("Kepler-90 i","","#d4553a",T.lava,1.3,.107,14.45,{d:"~16 600 km",s:"0,107 UA",y:"14,4 jours",t:"~430 °C",f:"Découverte en 2017 par une intelligence artificielle de Google qui a analysé les données du télescope Kepler."}),
+SP("Kepler-90 d","","#8f7ad0",T.gasB,2.9,.32,59.7,{d:"~37 000 km",s:"0,32 UA",y:"59,7 jours",f:"Un mini-Neptune, avec une épaisse enveloppe de gaz."}),
+SP("Kepler-90 e","","#5f8fd0",T.gasB,2.7,.42,91.9,{d:"~34 000 km",s:"0,42 UA",y:"91,9 jours",f:"Un mini-Neptune, plus de 2 fois plus large que la Terre."}),
+SP("Kepler-90 f","","#5fb0a0",T.gasB,2.9,.48,124.9,{d:"~37 000 km",s:"0,48 UA",y:"124,9 jours",f:"Un mini-Neptune au milieu du système."}),
+SP("Kepler-90 g","","#d9a066",T.gasO,8.1,.71,210.7,{d:"~103 000 km",s:"0,71 UA",y:"210,7 jours",f:"Un géant gazeux d’environ la taille de Saturne."}),
+SP("Kepler-90 h","","#e6c27a",T.gasY,11.3,1.01,331.6,{d:"~144 000 km",s:"1,01 UA",y:"331,6 jours",f:"Un géant gazeux de la taille de Jupiter, à peu près à la distance de la Terre au Soleil."})]},
+
+{id:"brn",n:"Étoile de Barnard",e:"",c:"#e0785a",sub:"4 mini-planètes · l’étoile solitaire la plus proche",tag:"5,96 années-lumière",dm:function(a){return 6+34*Math.pow(a/.0379,.7)},cr:85,cmax:150,spd:[["1 h/s",1/24],["6 h/s",.25],["1 j/s",1]],sd:.25,note:"Planètes détectées par vitesse radiale : taille réelle inconnue (illustrée) · couleurs imaginées",
+star:{n:"Étoile de Barnard",e:"",c:"#ff7a50",gc:"255,100,60",star:1,rad:2.4,rot:3100,tx:{b:"#b8452a",blobs:["#8a2f18","#e56a43"],n:40,s:10},x:[["Type","Naine rouge (M4)"],["Distance à la Terre","5,96 années-lumière"],["Rayon","~0,19 × le Soleil"],["Masse","~0,16 × le Soleil"],["Surface","~3 270 K (~3 000 °C)"],["Âge","~10 milliards d’années"]],f:"L’étoile solitaire la plus proche de nous, après le système triple Alpha du Centaure. Elle est célèbre pour sa grande vitesse apparente dans le ciel."},
+planets:[
+SP("Barnard d","","#9a8576",T.rock,.6,.0187,2.34,{vr:.62,x:[["Masse minimale","≥ 0,26 × la Terre"],["Distance à l’étoile","~0,019 UA (~2,8 M km)"],["Année","2,34 jours"]],f:"La planète la plus proche de son étoile, bien plus près que Mercure du Soleil."}),
+SP("Barnard b","","#b8aea4",T.rock,.62,.0228,3.15,{vr:.64,x:[["Masse minimale","≥ 0,30 × la Terre"],["Distance à l’étoile","~0,023 UA"],["Année","3,15 jours"]],f:"Confirmée en 2024, la première des quatre. Elle est environ 3 fois plus légère que la Terre."}),
+SP("Barnard c","","#b5835f",T.dust,.66,.0274,4.12,{vr:.68,x:[["Masse minimale","≥ 0,34 × la Terre"],["Distance à l’étoile","0,0274 UA"],["Année","4,12 jours"]],f:"La plus massive des quatre, mais toujours bien plus légère que la Terre. Toutes ces planètes sont trop chaudes pour de l’eau liquide."}),
+SP("Barnard e","","#a8604a",T.dust,.55,.0379,6.74,{vr:.58,x:[["Masse minimale","≥ 0,19 × la Terre"],["Distance à l’étoile","~0,038 UA"],["Année","~6,7 jours"]],f:"La plus légère et la plus éloignée des quatre : peut-être la planète de plus faible masse jamais détectée par cette méthode."})]},
+
+{id:"t700",n:"TOI-700",e:"",c:"#ff9f5a",sub:"4 planètes dont 2 dans la zone habitable",tag:"101 années-lumière",dm:function(a){return 6+50*Math.pow(a/.163,.6)},cr:110,cmax:180,spd:[["1 j/s",1],["10 j/s",10],["1 an/s",365.25]],sd:1,note:"Découvert par le télescope TESS · couleurs imaginées",
+star:{n:"TOI-700",e:"",c:"#ff8f4a",gc:"255,130,60",star:1,rad:3,rot:2000,tx:{b:"#c8502a",blobs:["#9a381c","#ee7a45"],n:40,s:10},x:[["Type","Naine rouge (M2)"],["Distance à la Terre","~101 années-lumière"],["Rayon","~0,42 × le Soleil"],["Masse","~0,42 × le Soleil"],["Surface","~3 480 K"],["Âge","plus de 1,5 milliard d’années"]],f:"Découvert par le télescope spatial TESS de la NASA. Une naine rouge relativement calme, ce qui est favorable à ses planètes."},
+planets:[
+SP("TOI-700 b","","#a8907a",T.rock,1.07,.0637,9.98,{d:"~13 600 km",s:"0,0637 UA",y:"9,98 jours",f:"Une planète de la taille de la Terre, trop proche de son étoile pour être habitable."}),
+SP("TOI-700 c","","#6a8fd0",T.gasB,2.6,.0925,16.05,{d:"~33 500 km",s:"0,0925 UA",y:"16,05 jours",f:"Un mini-Neptune, environ 2,6 fois plus large que la Terre."}),
+SP("TOI-700 e","","#4f9a7a",T.mint,.95,.134,27.8,{d:"~12 100 km",s:"0,134 UA",y:"27,8 jours",f:"Dans la zone habitable. Découverte en 2023 : un monde un peu plus petit que la Terre."}),
+SP("TOI-700 d","","#3f7fc9",T.ocean,1.14,.163,37.4,{d:"~14 500 km",s:"0,163 UA",y:"37,4 jours",f:"Dans la zone habitable : la première planète de taille terrestre de cette zone découverte par TESS."})]},
+
+{id:"c55",n:"55 Cancri",e:"",c:"#ffc46a",sub:"5 planètes · un monde de lave",tag:"41 années-lumière",dm:function(a){return 10+60*Math.log(a/.0154)/Math.log(5.7/.0154)},cr:130,cmax:200,spd:[["1 h/s",1/24],["1 j/s",1],["10 j/s",10],["1 an/s",365.25]],sd:1/24,note:"Seule 55 Cancri e est observée de face : les autres tailles sont illustrées · valeurs approximatives",
+star:{n:"55 Cancri",e:"",c:"#ffcf7a",gc:"255,190,100",star:1,rad:4.6,rot:900,tx:{b:"#f2a93a",blobs:["#e0861c","#ffd37a"],n:50,s:10},x:[["Type","Étoile orange-jaune (G8)"],["Distance à la Terre","~41 années-lumière"],["Rayon","~0,94 × le Soleil"],["Masse","~0,9 × le Soleil"],["Surface","~5 200 K"]],f:"Elle a une étoile compagne lointaine. On y a trouvé 5 planètes, dont une super-Terre brûlante."},
+planets:[
+SP("55 Cancri e","","#d4553a",T.lava,1.88,.0154,.7365,{d:"~24 000 km",s:"0,0154 UA",y:"0,74 jour (~18 h)",x:[["Masse","~8 × la Terre"]],f:"Une super-Terre où une année dure moins d’un jour. Sa face éclairée est brûlante et probablement couverte de lave."}),
+SP("55 Cancri b","","#d9a066",T.gasO,11,.115,14.65,{vr:2.7,x:[["Masse minimale","~0,8 × Jupiter"],["Distance à l’étoile","~0,115 UA"],["Année","14,65 jours"]],f:"Un géant gazeux, la première planète découverte autour de cette étoile (en 1996)."}),
+SP("55 Cancri c","","#8f7ad0",T.gasB,5.5,.24,44.4,{vr:1.9,x:[["Masse minimale","~54 × la Terre"],["Distance à l’étoile","~0,24 UA"],["Année","~44 jours"]],f:"Un géant gazeux de masse intermédiaire entre Neptune et Saturne."}),
+SP("55 Cancri f","","#5fb0a0",T.gasY,5.2,.78,260,{vr:1.9,x:[["Masse minimale","~45 × la Terre"],["Distance à l’étoile","~0,78 UA"],["Année","~260 jours"]],f:"À une distance où de l’eau liquide serait possible selon plusieurs études, mais c’est un géant gazeux : seules d’éventuelles lunes pourraient être habitables."}),
+SP("55 Cancri d","","#e6c27a",T.gasO,11,5.7,5200,{vr:2.9,x:[["Masse minimale","~3 à 4 × Jupiter"],["Distance à l’étoile","~5,7 UA"],["Année","~14 ans"]],f:"Un géant gazeux lointain, à une distance comparable à celle de Jupiter, mais bien plus massif."})]}
+];
+
+
+function tex(o){var S=TS||1,c=document.createElement("canvas");c.width=Math.round(128*S);c.height=Math.round(64*S);var g=c.getContext("2d");g.scale(S,S);g.fillStyle=o.b;g.fillRect(0,0,128,64);
+if(o.bands){for(var i=0;i<14;i++){g.globalAlpha=.55;g.fillStyle=o.bands[i%o.bands.length];g.fillRect(0,i*64/14+R()*3-1.5,128,64/14*(.5+R()*.9));}g.globalAlpha=1;}
+if(o.blobs){for(var j=0;j<(o.n||40);j++){g.globalAlpha=.7;g.fillStyle=o.blobs[j%o.blobs.length];g.beginPath();g.ellipse(R()*128,8+R()*48,3+R()*(o.s||9),2+R()*(o.s||9)/1.6,0,0,6.3);g.fill();}g.globalAlpha=1;
+  if(S>=4){var fine=S>=8?4:2;for(var j2=0;j2<(o.n||40)*fine;j2++){g.globalAlpha=.5;g.fillStyle=o.blobs[j2%o.blobs.length];g.beginPath();g.ellipse(R()*128,4+R()*56,1+R()*((o.s||9)/3),.8+R()*((o.s||9)/4),R()*3,0,6.3);g.fill();}g.globalAlpha=1;}}
+if(o.bands&&S>=4){for(var k=0;k<(S>=8?160:70);k++){g.globalAlpha=.12;g.fillStyle=o.bands[k%o.bands.length];g.fillRect(R()*128,R()*64,6+R()*26,.4+R()*1.2);}g.globalAlpha=1;}
+if(o.pole){g.fillStyle="#f2f6fa";g.fillRect(0,0,128,3);g.fillRect(0,61,128,3);}
+return new THREE.CanvasTexture(c);}
+function rows(o){var L=[["Diamètre","d"],["Distance à l’étoile","s"],["Année","y"],["Jour","j"],["Gravité","g"],["Température","t"],["Lunes","l"]],r=[];L.forEach(function(l){if(o[l[1]])r.push([l[0],o[l[1]]]);});return r.concat(o.x||[]);}
+
+// ===== Contenu astronomique en anglais (utilisé pour toutes les langues sauf le français) =====
+var EN={
+sub:{sol:"Our home · 8 planets",prox:"The nearest system · 2 planets + 1 candidate",tr1:"7 Earth-sized planets",k90:"8 planets like ours",brn:"4 mini-planets · the nearest solitary star",t700:"4 planets, 2 in the habitable zone",c55:"5 planets · a lava world"},
+note:{sol:"Sizes and distances compressed · Data: NASA",prox:"Planets found by radial velocity: real size unknown (illustrated sizes)",tr1:"All planets fit inside Mercury’s orbit · imagined colors",k90:"All 8 planets fit within an Earth–Sun distance · imagined colors",brn:"Planets found by radial velocity: real size unknown (illustrated) · imagined colors",t700:"Discovered by the TESS telescope · imagined colors",c55:"Only 55 Cancri e is seen crossing its star: other sizes are illustrated · approximate values"},
+f:{
+"Soleil":"It holds 99.86% of the solar system’s mass. Its light takes about 8 min 20 s to reach Earth.",
+"Mercure":"Almost no atmosphere: scorching by day, freezing at night. One solar day lasts 176 Earth days.",
+"Vénus":"The hottest planet in the solar system, thanks to an extreme greenhouse effect. It spins backwards compared with most planets.",
+"Terre":"The only known planet with life. About 71% of its surface is covered in water.",
+"Mars":"Olympus Mons is about 22 km tall, roughly 2.5 times Everest. Its color comes from iron oxide.",
+"Jupiter":"The Great Red Spot has been a storm for over 150 years. Jupiter is more massive than all the other planets combined.",
+"Saturne":"Its rings of ice and rock are very wide but extremely thin. Its average density is lower than water’s.",
+"Uranus":"It spins on its side (tilt of about 98°), causing extreme seasons lasting several years.",
+"Neptune":"Its winds exceed 2,000 km/h, among the fastest in the solar system. It was found by calculation before being seen.",
+"Lune":"It drifts away from Earth by about 3.8 cm a year. Its phases last 29.5 days, and it causes most tides. The Earth–Moon distance is compressed here to stay visible.",
+"Proxima Centauri":"The closest star to the Sun, yet invisible to the naked eye. It belongs to the triple Alpha Centauri system and has violent flares.",
+"Proxima d":"Confirmed in 2022: the smallest known planet around Proxima, too close to its star to be habitable.",
+"Proxima b":"Found in 2016, in the habitable zone. But its star’s flares may have stripped its atmosphere: nobody knows if it is habitable.",
+"Proxima c (candidate)":"A candidate planet: its existence is still debated and unconfirmed. It would be cold, far from its star.",
+"TRAPPIST-1":"Barely bigger than Jupiter but about 80 times more massive. Its 7 planets all orbit closer than Mercury does to the Sun.",
+"TRAPPIST-1 b":"JWST measurements suggest it has no thick atmosphere.",
+"TRAPPIST-1 c":"It gets about twice the light Venus does. JWST also suggests a thin or absent atmosphere.",
+"TRAPPIST-1 d":"Its nature (ocean, lava, thick atmosphere) is still unknown.",
+"TRAPPIST-1 e":"In the habitable zone: liquid water could exist there if it has a suitable atmosphere.",
+"TRAPPIST-1 f":"In the habitable zone, near its cold edge: it could have water if the greenhouse effect is strong enough.",
+"TRAPPIST-1 g":"The largest of the seven, barely bigger than Earth. It also lies in the habitable zone.",
+"TRAPPIST-1 h":"The farthest and coldest: probably too cold for liquid water on the surface.",
+"Kepler-90":"A Sun-like star. With the solar system, it is the only known system with 8 planets.",
+"Kepler-90 b":"A small, probably rocky planet, very close to its star.",
+"Kepler-90 c":"A scorching super-Earth, probably rocky.",
+"Kepler-90 i":"Found in 2017 by a Google artificial intelligence analyzing Kepler telescope data.",
+"Kepler-90 d":"A mini-Neptune with a thick gas envelope.",
+"Kepler-90 e":"A mini-Neptune, more than twice as wide as Earth.",
+"Kepler-90 f":"A mini-Neptune in the middle of the system.",
+"Kepler-90 g":"A gas giant roughly the size of Saturn.",
+"Kepler-90 h":"A Jupiter-sized gas giant, at about the Earth–Sun distance.",
+"Étoile de Barnard":"The nearest solitary star after the triple Alpha Centauri system. Famous for its fast apparent motion across the sky.",
+"Barnard d":"The planet closest to its star, far closer than Mercury is to the Sun.",
+"Barnard b":"Confirmed in 2024, the first of the four. About 3 times lighter than Earth.",
+"Barnard c":"The most massive of the four, yet much lighter than Earth. All these planets are too hot for liquid water.",
+"Barnard e":"The lightest and farthest of the four: possibly the lowest-mass planet ever detected with this method.",
+"TOI-700":"Discovered by NASA’s TESS space telescope. A relatively calm red dwarf, which is good news for its planets.",
+"TOI-700 b":"An Earth-sized planet, too close to its star to be habitable.",
+"TOI-700 c":"A mini-Neptune, about 2.6 times wider than Earth.",
+"TOI-700 e":"In the habitable zone. Found in 2023: a world slightly smaller than Earth.",
+"TOI-700 d":"In the habitable zone: the first Earth-sized planet in that zone discovered by TESS.",
+"55 Cancri":"It has a distant companion star. 5 planets have been found, including a scorching super-Earth.",
+"55 Cancri e":"A super-Earth where a year lasts less than a day. Its sunlit side is scorching and probably covered in lava.",
+"55 Cancri b":"A gas giant, the first planet found around this star (in 1996).",
+"55 Cancri c":"A gas giant with a mass between Neptune’s and Saturn’s.",
+"55 Cancri f":"At a distance where liquid water would be possible according to several studies, but it is a gas giant: only possible moons could be habitable.",
+"55 Cancri d":"A distant gas giant, at a distance similar to Jupiter’s, but far more massive."
+},
+rec:[["Closest star","Proxima Centauri · 4.24 light-years"],["Shortest year","55 Cancri e · 0.74 day (about 18 hours)"],["Tightest orbit","TRAPPIST-1 b · 0.0115 AU from its star"],["Longest year","Neptune · 164.8 years"],["Most massive planet","55 Cancri d · about 3 to 4 times Jupiter"],["Hottest planet in the solar system","Venus · 464 °C, hotter than Mercury!"],["Biggest family","Solar system and Kepler-90 · 8 planets"],["Closest solitary star","Barnard’s Star · 5.96 light-years"]],
+qz:[["What is the closest star to the Sun?","Proxima Centauri","Sirius","Barnard’s Star","Vega"],["Which planet is the hottest in the solar system?","Venus","Mercury","Mars","Jupiter"],["How many planets orbit TRAPPIST-1?","7","5","8","9"],["Which planet spins tilted on its side?","Uranus","Neptune","Mars","Saturn"],["How long does sunlight take to reach Earth?","About 8 minutes","About 8 seconds","About 8 hours","About 8 days"],["How was Kepler-90i discovered?","With an AI","By an astronaut","With an amateur telescope","By a probe on site"],["How many days is a year on Mercury?","88 days","365 days","24 hours","12 years"],["Which planet is, on average, less dense than water?","Saturn","Jupiter","Earth","Mars"],["On Venus, the length of a day is…","Longer than its year","Shorter than Earth’s","Equal to 24 h","Impossible to measure"]]
+};
+
+// ===== Langues (10) =====
+var LANGS=[["fr","Français"],["en","English"],["es","Español"],["pt","Português"],["de","Deutsch"],["it","Italiano"],["ro","Română"],["ru","Русский"],["ja","日本語"],["zh","中文"]];
+var LI=0;
+// ordre : fr, en, es, pt, de, it, ro, ru, ja, zh
+var I={
+intro_sub:["Explore des systèmes planétaires en 3D, du nôtre jusqu’à des étoiles situées à des milliers d’années-lumière","Explore planetary systems in 3D, from ours to stars thousands of light-years away","Explora sistemas planetarios en 3D, del nuestro a estrellas a miles de años luz","Explore sistemas planetários em 3D, do nosso até estrelas a milhares de anos-luz","Erkunde Planetensysteme in 3D, von unserem bis zu Sternen in Tausenden Lichtjahren Entfernung","Esplora sistemi planetari in 3D, dal nostro a stelle lontane migliaia di anni luce","Explorează sisteme planetare în 3D, de la al nostru până la stele aflate la mii de ani-lumină","Исследуй планетные системы в 3D — от нашей до звёзд за тысячи световых лет","太陽系から何千光年も離れた星まで、惑星系を3Dで探検しよう","用3D探索从太阳系到数千光年外恒星的行星系统"],
+s1t:["Glisse et pince","Drag and pinch","Desliza y pellizca","Arraste e faça pinça","Wischen und zoomen","Trascina e pizzica","Glisează și ciupește","Тяни и щипай","ドラッグ＆ピンチ","拖动与捏合"],
+s1d:["Tourne autour du système, zoome avec deux doigts","Rotate around the system, zoom with two fingers","Gira alrededor del sistema, haz zoom con dos dedos","Gire ao redor do sistema, dê zoom com dois dedos","Dreh dich um das System, zoome mit zwei Fingern","Ruota attorno al sistema, ingrandisci con due dita","Rotește în jurul sistemului, mărește cu două degete","Вращай систему, увеличивай двумя пальцами","システムを回転、2本指でズーム","旋转查看系统，双指缩放"],
+s2t:["Touche une planète","Tap a planet","Toca un planeta","Toque num planeta","Tippe auf einen Planeten","Tocca un pianeta","Atinge o planetă","Нажми на планету","惑星をタップ","点击行星"],
+s2d:["La caméra la suit et sa fiche s’ouvre","The camera follows it and its card opens","La cámara la sigue y se abre su ficha","A câmera a segue e a ficha abre","Die Kamera folgt ihr und das Datenblatt öffnet sich","La camera la segue e si apre la scheda","Camera o urmărește și se deschide fișa","Камера следует за ней, открывается карточка","カメラが追いかけ、情報カードが開きます","镜头会跟随它并打开资料卡"],
+s3t:["Contrôle le temps","Control time","Controla el tiempo","Controle o tempo","Steuere die Zeit","Controlla il tempo","Controlează timpul","Управляй временем","時間を操作","控制时间"],
+s3d:["Du temps réel jusqu’à 1 an par seconde","From real time up to 1 year per second","Del tiempo real hasta 1 año por segundo","Do tempo real até 1 ano por segundo","Von Echtzeit bis 1 Jahr pro Sekunde","Dal tempo reale fino a 1 anno al secondo","De la timp real până la 1 an pe secundă","От реального времени до 1 года в секунду","リアルタイムから毎秒1年まで","从实时到每秒1年"],
+s4t:["Change de système","Switch system","Cambia de sistema","Mude de sistema","Wechsle das System","Cambia sistema","Schimbă sistemul","Меняй систему","システムを切り替え","切换星系"],
+s4d:["Reviens au menu quand tu veux pour voyager ailleurs","Go back to the menu anytime to travel elsewhere","Vuelve al menú cuando quieras para viajar a otro lugar","Volte ao menu quando quiser para viajar a outro lugar","Kehre jederzeit zum Menü zurück, um anderswohin zu reisen","Torna al menu quando vuoi per viaggiare altrove","Revino la meniu oricând pentru a călători în altă parte","Возвращайся в меню, чтобы отправиться дальше","いつでもメニューに戻って別の場所へ","随时返回菜单前往别处"],
+cta:["Entrer dans le cosmos","Enter the cosmos","Entrar al cosmos","Entrar no cosmos","Ins Kosmos eintreten","Entra nel cosmo","Intră în cosmos","Войти в космос","宇宙へ入る","进入宇宙"],
+lang_h:["Langue","Language","Idioma","Idioma","Sprache","Lingua","Limbă","Язык","言語","语言"],
+menu_sub:["Choisis un système à explorer","Choose a system to explore","Elige un sistema para explorar","Escolha um sistema para explorar","Wähle ein System zum Erkunden","Scegli un sistema da esplorare","Alege un sistem de explorat","Выбери систему для исследования","探検するシステムを選ぼう","选择要探索的星系"],
+records:["Records","Records","Récords","Recordes","Rekorde","Record","Recorduri","Рекорды","記録","纪录"],
+quiz:["Quiz","Quiz","Quiz","Quiz","Quiz","Quiz","Chestionar","Викторина","クイズ","测验"],
+sound:["Son","Sound","Sonido","Som","Ton","Audio","Sunet","Звук","サウンド","声音"],
+gfx:["Graphismes","Graphics","Gráficos","Gráficos","Grafik","Grafica","Grafică","Графика","グラフィック","画质"],
+foot:["Tailles et distances compressées pour rester lisibles · Données : NASA et publications scientifiques · Couleurs des exoplanètes : illustrations, jamais observées directement","Sizes and distances are compressed for readability · Data: NASA and scientific publications · Exoplanet colors: illustrations, never directly observed","Tamaños y distancias comprimidos para que se vean bien · Datos: NASA y publicaciones científicas · Colores de exoplanetas: ilustraciones, nunca observados directamente","Tamanhos e distâncias comprimidos para facilitar a leitura · Dados: NASA e publicações científicas · Cores dos exoplanetas: ilustrações, nunca observadas diretamente","Größen und Entfernungen sind zur Lesbarkeit gestaucht · Daten: NASA und wissenschaftliche Veröffentlichungen · Farben der Exoplaneten: Illustrationen, nie direkt beobachtet","Dimensioni e distanze compresse per leggibilità · Dati: NASA e pubblicazioni scientifiche · Colori degli esopianeti: illustrazioni, mai osservati direttamente","Dimensiunile și distanțele sunt comprimate pentru lizibilitate · Date: NASA și publicații științifice · Culorile exoplanetelor: ilustrații, niciodată observate direct","Размеры и расстояния сжаты для удобства · Данные: NASA и научные публикации · Цвета экзопланет — иллюстрации, их никогда не наблюдали напрямую","サイズと距離は見やすいよう圧縮しています · データ：NASAと科学論文 · 系外惑星の色はイメージ図で、直接観測されたものではありません","为便于观看，大小和距离已压缩 · 数据：NASA与科学文献 · 系外行星的颜色为示意图，并非直接观测"],
+hint:["Glisse pour tourner · pince pour zoomer","Drag to rotate · pinch to zoom","Desliza para girar · pellizca para zoom","Arraste para girar · pince para zoom","Wischen zum Drehen · Zwei Finger zum Zoomen","Trascina per ruotare · pizzica per zoomare","Glisează pentru rotire · ciupește pentru zoom","Тяни — вращать · щипок — масштаб","ドラッグで回転・ピンチでズーム","拖动旋转 · 捏合缩放"],
+real:["Réel","Real","Real","Real","Echtzeit","Reale","Real","Реал.","実時間","实时"],
+overview:["Vue d’ensemble","Overview","Vista general","Visão geral","Übersicht","Panoramica","Imagine de ansamblu","Обзор","全体表示","总览"],
+ask:["Demande à l’IA","Ask the AI","Pregunta a la IA","Pergunte à IA","Frag die KI","Chiedi all’IA","Întreabă AI-ul","Спроси ИИ","AIに聞く","问问AI"],
+ask_ph:["Pose ta question…","Ask your question…","Haz tu pregunta…","Faça sua pergunta…","Stelle deine Frage…","Fai la tua domanda…","Pune întrebarea…","Задай вопрос…","質問してね…","提出你的问题…"],
+ai_na:["Cette option marche uniquement quand la page est ouverte depuis Claude.","This only works when the page is opened from Claude.","Esta opción solo funciona cuando la página se abre desde Claude.","Esta opção só funciona quando a página é aberta pelo Claude.","Diese Funktion klappt nur, wenn die Seite in Claude geöffnet ist.","Questa opzione funziona solo se la pagina è aperta da Claude.","Această opțiune funcționează doar când pagina e deschisă din Claude.","Работает только если страница открыта из Claude.","このページをClaudeから開いたときだけ使えます。","仅在从Claude打开此页面时可用。"],
+ai_err:["L’IA n’a pas pu répondre. Réessaie dans un instant.","The AI couldn’t answer. Try again in a moment.","La IA no pudo responder. Inténtalo de nuevo en un momento.","A IA não conseguiu responder. Tente de novo em instantes.","Die KI konnte nicht antworten. Versuch es gleich noch einmal.","L’IA non ha potuto rispondere. Riprova tra poco.","AI-ul nu a putut răspunde. Mai încearcă într-un moment.","ИИ не смог ответить. Попробуй ещё раз позже.","AIが答えられませんでした。少し待ってもう一度どうぞ。","AI暂时无法回答，请稍后再试。"],
+ai_deny:["Autorisation refusée.","Permission denied.","Permiso denegado.","Permissão negada.","Berechtigung verweigert.","Autorizzazione negata.","Permisiune refuzată.","Доступ запрещён.","許可されませんでした。","权限被拒绝。"],
+no3d:["L’affichage 3D n’est pas disponible sur cet appareil.","3D display isn’t available on this device.","La vista 3D no está disponible en este dispositivo.","A exibição 3D não está disponível neste dispositivo.","Die 3D-Anzeige ist auf diesem Gerät nicht verfügbar.","La visualizzazione 3D non è disponibile su questo dispositivo.","Afișarea 3D nu este disponibilă pe acest dispozitiv.","3D-режим недоступен на этом устройстве.","このデバイスでは3D表示を使えません。","此设备不支持3D显示。"],
+nosnd:["Le son n’est pas disponible ici.","Sound isn’t available here.","El sonido no está disponible aquí.","O som não está disponível aqui.","Ton ist hier nicht verfügbar.","L’audio non è disponibile qui.","Sunetul nu este disponibil aici.","Звук здесь недоступен.","ここではサウンドを使えません。","此处无法播放声音。"],
+shfail:["Détails avancés indisponibles sur cet appareil : rendu simplifié.","Advanced detail unavailable on this device: simplified rendering.","Detalles avanzados no disponibles en este dispositivo: render simplificado.","Detalhes avançados indisponíveis neste dispositivo: renderização simplificada.","Erweiterte Details auf diesem Gerät nicht verfügbar: vereinfachte Darstellung.","Dettagli avanzati non disponibili su questo dispositivo: resa semplificata.","Detaliile avansate nu sunt disponibile pe acest dispozitiv: randare simplificată.","Расширенная детализация недоступна на этом устройстве: упрощённый рендер.","このデバイスでは高度な描画が使えないため、簡易表示にします。","此设备不支持高级细节，已改用简化渲染。"],
+gfx_det:["Appareil détecté : {0} · en cours : {1}","Detected device: {0} · current: {1}","Dispositivo detectado: {0} · actual: {1}","Dispositivo detectado: {0} · atual: {1}","Erkanntes Gerät: {0} · aktuell: {1}","Dispositivo rilevato: {0} · attuale: {1}","Dispozitiv detectat: {0} · actual: {1}","Устройство: {0} · сейчас: {1}","検出：{0} ・ 現在：{1}","检测到：{0} · 当前：{1}"],
+fps:["{0} images/s","{0} fps","{0} fps","{0} fps","{0} fps","{0} fps","{0} fps","{0} к/с","{0} fps","{0} fps"],
+auto:["Auto","Auto","Auto","Auto","Auto","Auto","Auto","Авто","自動","自动"],
+auto_d:["S’adapte à ton appareil, et baisse ou monte la qualité si besoin","Adapts to your device, lowering or raising quality when needed","Se adapta a tu dispositivo y baja o sube la calidad si hace falta","Adapta-se ao seu dispositivo e reduz ou aumenta a qualidade se preciso","Passt sich deinem Gerät an und senkt oder erhöht die Qualität bei Bedarf","Si adatta al tuo dispositivo e abbassa o alza la qualità se serve","Se adaptează dispozitivului și scade sau crește calitatea la nevoie","Подстраивается под устройство и меняет качество при необходимости","端末に合わせて必要に応じて画質を上下します","根据设备自动调整，必要时提高或降低画质"],
+q0:["Patate","Potato","Patata","Batata","Kartoffel","Patata","Cartof","Картошка","ジャガイモ","土豆"],
+q1:["Bas","Low","Bajo","Baixo","Niedrig","Basso","Scăzut","Низкое","低","低"],
+q2:["Moyen","Medium","Medio","Médio","Mittel","Medio","Mediu","Среднее","中","中"],
+q3:["Haut","High","Alto","Alto","Hoch","Alto","Ridicat","Высокое","高","高"],
+q4:["Ultra","Ultra","Ultra","Ultra","Ultra","Ultra","Ultra","Ультра","ウルトラ","超高"],
+d0:["Appareils les plus faibles : image réduite, 30 images par seconde","Weakest devices: reduced resolution, 30 frames per second","Dispositivos más débiles: resolución reducida, 30 imágenes por segundo","Dispositivos mais fracos: resolução reduzida, 30 quadros por segundo","Schwächste Geräte: reduzierte Auflösung, 30 Bilder pro Sekunde","Dispositivi più deboli: risoluzione ridotta, 30 fotogrammi al secondo","Cele mai slabe dispozitive: rezoluție redusă, 30 de cadre pe secundă","Самые слабые устройства: пониженное разрешение, 30 кадров/с","最も非力な端末向け：解像度を下げ、30fps","最弱设备：降低分辨率，每秒30帧"],
+d1:["Appareils faibles : le rendu de base","Weak devices: the basic look","Dispositivos débiles: el aspecto básico","Dispositivos fracos: o visual básico","Schwache Geräte: die Grunddarstellung","Dispositivi deboli: l’aspetto di base","Dispozitive slabe: aspectul de bază","Слабые устройства: базовая картинка","非力な端末向け：基本の見た目","较弱设备：基础画面"],
+d2:["Appareils un peu puissants : textures plus fines, léger relief","Fairly capable devices: finer textures, slight relief","Dispositivos algo potentes: texturas más finas, ligero relieve","Dispositivos razoáveis: texturas mais finas, leve relevo","Ordentliche Geräte: feinere Texturen, leichtes Relief","Dispositivi discreti: texture più fini, leggero rilievo","Dispozitive destul de puternice: texturi mai fine, relief ușor","Довольно мощные устройства: тонкие текстуры, лёгкий рельеф","そこそこの端末向け：細かいテクスチャと軽い凹凸","中等设备：更细腻的纹理，轻微起伏"],
+d3:["Bons appareils : planètes détaillées générées en direct, lueur d’atmosphère douce, image plus nette","Good devices: detailed live-generated planets, soft atmosphere glow, sharper image","Buenos dispositivos: planetas detallados generados en vivo, brillo de atmósfera suave, imagen más nítida","Bons dispositivos: planetas detalhados gerados ao vivo, brilho suave de atmosfera, imagem mais nítida","Gute Geräte: detaillierte, live erzeugte Planeten, sanftes Atmosphärenleuchten, schärferes Bild","Buoni dispositivi: pianeti dettagliati generati in tempo reale, alone atmosferico morbido, immagine più nitida","Dispozitive bune: planete detaliate generate în timp real, strălucire atmosferică discretă, imagine mai clară","Хорошие устройства: детальные планеты в реальном времени, мягкое свечение атмосферы, чёткая картинка","高性能端末向け：リアルタイム生成の精細な惑星、やわらかな大気の輝き、より鮮明な画像","性能良好：实时生成的精细行星、柔和大气光晕、更清晰画面"],
+d4:["Appareils très puissants : planètes ultra détaillées, océans brillants, lumières de villes, traînées d’orbite","Very powerful devices: ultra-detailed planets, shiny oceans, city lights, orbit trails","Dispositivos muy potentes: planetas ultradetallados, océanos brillantes, luces de ciudades, estelas orbitales","Dispositivos muito potentes: planetas ultradetalhados, oceanos brilhantes, luzes de cidades, rastros orbitais","Sehr starke Geräte: ultradetaillierte Planeten, glänzende Ozeane, Stadtlichter, Orbitspuren","Dispositivi molto potenti: pianeti ultradettagliati, oceani lucenti, luci delle città, scie orbitali","Dispozitive foarte puternice: planete ultradetaliate, oceane lucioase, lumini de orașe, urme orbitale","Очень мощные устройства: сверхдетальные планеты, блестящие океаны, огни городов, следы орбит","非常に高性能な端末向け：超精細な惑星、輝く海、都市の灯り、軌道の軌跡","旗舰设备：超精细行星、闪亮海洋、城市灯光、轨道拖尾"],
+autoToast:["Graphismes automatiques : {0}","Automatic graphics: {0}","Gráficos automáticos: {0}","Gráficos automáticos: {0}","Automatische Grafik: {0}","Grafica automatica: {0}","Grafică automată: {0}","Автографика: {0}","自動画質：{0}","自动画质：{0}"],
+rec_t:["Records de l’univers","Universe records","Récords del universo","Recordes do universo","Rekorde des Universums","Record dell’universo","Recordurile universului","Рекорды Вселенной","宇宙の記録","宇宙纪录"],
+q_n:["Question {0} / {1}","Question {0} / {1}","Pregunta {0} / {1}","Pergunta {0} / {1}","Frage {0} / {1}","Domanda {0} / {1}","Întrebarea {0} / {1}","Вопрос {0} / {1}","問題 {0} / {1}","第 {0} / {1} 题"],
+replay:["Rejouer","Play again","Jugar de nuevo","Jogar de novo","Nochmal spielen","Rigioca","Joacă din nou","Играть снова","もう一度","再玩一次"],
+m1:["Parfait, tu es un vrai astronaute !","Perfect, you’re a real astronaut!","¡Perfecto, eres un verdadero astronauta!","Perfeito, você é um verdadeiro astronauta!","Perfekt, du bist ein echter Astronaut!","Perfetto, sei un vero astronauta!","Perfect, ești un adevărat astronaut!","Идеально, ты настоящий астронавт!","パーフェクト！本物の宇宙飛行士だね！","满分！你就是真正的宇航员！"],
+m2:["Bien joué, continue d’explorer !","Well done, keep exploring!","¡Bien hecho, sigue explorando!","Muito bem, continue explorando!","Gut gemacht, erkunde weiter!","Ben fatto, continua a esplorare!","Bravo, continuă să explorezi!","Отлично, продолжай исследовать!","いいね、探検を続けよう！","做得好，继续探索吧！"],
+m3:["Va faire un tour dans les systèmes et reviens !","Go explore the systems and come back!","¡Explora los sistemas y vuelve!","Explore os sistemas e volte!","Erkunde die Systeme und komm zurück!","Esplora i sistemi e torna!","Explorează sistemele și revino!","Исследуй системы и возвращайся!","システムを探検してからまた来てね！","去各个星系逛逛再回来吧！"],
+cand:["(candidate)","(candidate)","(candidato)","(candidato)","(Kandidat)","(candidato)","(candidat)","(кандидат)","（候補）","（候选）"]
+};
+var NMK=["Soleil","Mercure","Vénus","Terre","Mars","Jupiter","Saturne","Uranus","Neptune","Lune","Système solaire","Étoile de Barnard"];
+var NMV=[["Soleil","Sun","Sol","Sol","Sonne","Sole","Soarele","Солнце","太陽","太阳"],["Mercure","Mercury","Mercurio","Mercúrio","Merkur","Mercurio","Mercur","Меркурий","水星","水星"],["Vénus","Venus","Venus","Vênus","Venus","Venere","Venus","Венера","金星","金星"],["Terre","Earth","Tierra","Terra","Erde","Terra","Pământ","Земля","地球","地球"],["Mars","Mars","Marte","Marte","Mars","Marte","Marte","Марс","火星","火星"],["Jupiter","Jupiter","Júpiter","Júpiter","Jupiter","Giove","Jupiter","Юпитер","木星","木星"],["Saturne","Saturn","Saturno","Saturno","Saturn","Saturno","Saturn","Сатурн","土星","土星"],["Uranus","Uranus","Urano","Urano","Uranus","Urano","Uranus","Уран","天王星","天王星"],["Neptune","Neptune","Neptuno","Netuno","Neptun","Nettuno","Neptun","Нептун","海王星","海王星"],["Lune","Moon","Luna","Lua","Mond","Luna","Luna","Луна","月","月球"],["Système solaire","Solar System","Sistema solar","Sistema Solar","Sonnensystem","Sistema solare","Sistemul solar","Солнечная система","太陽系","太阳系"],["Étoile de Barnard","Barnard’s Star","Estrella de Barnard","Estrela de Barnard","Barnards Pfeilstern","Stella di Barnard","Steaua lui Barnard","Звезда Барнарда","バーナード星","巴纳德星"]];
+var RL={"Diamètre":["Diamètre","Diameter","Diámetro","Diâmetro","Durchmesser","Diametro","Diametru","Диаметр","直径","直径"],"Distance à l’étoile":["Distance à l’étoile","Distance to star","Distancia a la estrella","Distância da estrela","Abstand zum Stern","Distanza dalla stella","Distanța față de stea","Расстояние до звезды","恒星からの距離","与恒星的距离"],"Année":["Année","Year","Año","Ano","Jahr","Anno","An","Год","公転周期","公转周期"],"Jour":["Jour","Day","Día","Dia","Tag","Giorno","Zi","Сутки","自転周期","自转周期"],"Gravité":["Gravité","Gravity","Gravedad","Gravidade","Schwerkraft","Gravità","Gravitație","Гравитация","重力","重力"],"Température":["Température","Temperature","Temperatura","Temperatura","Temperatur","Temperatura","Temperatură","Температура","温度","温度"],"Lunes":["Lunes","Moons","Lunas","Luas","Monde","Lune","Luni","Спутники","衛星","卫星"],"Masse minimale":["Masse minimale","Minimum mass","Masa mínima","Massa mínima","Mindestmasse","Massa minima","Masă minimă","Мин. масса","最小質量","最小质量"],"Masse":["Masse","Mass","Masa","Massa","Masse","Massa","Masă","Масса","質量","质量"],"Type":["Type","Type","Tipo","Tipo","Typ","Tipo","Tip","Тип","種類","类型"],"Distance à la Terre":["Distance à la Terre","Distance to Earth","Distancia a la Tierra","Distância da Terra","Abstand zur Erde","Distanza dalla Terra","Distanța față de Pământ","Расстояние до Земли","地球からの距離","与地球的距离"],"Rayon":["Rayon","Radius","Radio","Raio","Radius","Raggio","Rază","Радиус","半径","半径"],"Surface":["Surface","Surface","Superficie","Superfície","Oberfläche","Superficie","Suprafață","Поверхность","表面","表面"],"Âge":["Âge","Age","Edad","Idade","Alter","Età","Vârstă","Возраст","年齢","年龄"],"Cœur":["Cœur","Core","Núcleo","Núcleo","Kern","Nucleo","Nucleu","Ядро","核","核心"],"Rotation":["Rotation","Rotation","Rotación","Rotação","Rotation","Rotazione","Rotație","Вращение","自転","自转"],"Tour de la galaxie":["Tour de la galaxie","Galactic orbit","Órbita galáctica","Órbita galáctica","Galaxienumlauf","Orbita galattica","Orbită galactică","Оборот вокруг галактики","銀河系一周","绕银河一周"],"Révolution":["Révolution","Orbital period","Período orbital","Período orbital","Umlaufzeit","Periodo orbitale","Perioadă orbitală","Период обращения","公転周期","公转周期"],"Température d’équilibre":["Température d’équilibre","Equilibrium temp.","Temp. de equilibrio","Temp. de equilíbrio","Gleichgewichtstemp.","Temp. di equilibrio","Temp. de echilibru","Равновесная темп.","平衡温度","平衡温度"]};
+var SU=[["j/s","an/s"],["d/s","y/s"],["d/s","a/s"],["d/s","a/s"],["T/s","J/s"],["g/s","a/s"],["z/s","a/s"],["д/с","г/с"],["日/秒","年/秒"],["天/秒","年/秒"]];
+function t(k,a,b){var r=I[k];if(!r)return k;var s=r[LI]||r[1]||r[0];if(a!=null)s=s.replace("{0}",a);if(b!=null)s=s.replace("{1}",b);return s;}
+function nm(n){var c="";if(/ \(candidate\)$/.test(n)){c=" "+t("cand");n=n.replace(/ \(candidate\)$/,"");}var i=NMK.indexOf(n);return(i>=0?NMV[i][LI]||n:n)+c;}
+function rl(l){var a=RL[l];return a?(a[LI]||a[1]):l;}
+function spdL(l){return l.replace("an/s",SU[LI][1]).replace("j/s",SU[LI][0]);}
+function neu(v,l){
+  if(LI===0||typeof v!=="string")return v;
+  var s=v.replace(/ milliards? d’années/g," Gyr").replace(/ millions? d’années/g," Myr").replace(/ années?-lumière/g," ly").replace(/ jours?\b/g," d").replace(/ ans\b/g," y").replace(/\bUA\b/g,"AU")
+   .replace(/ × la Terre/g," M⊕").replace(/ × Jupiter/g," MJ").replace(/ × le Soleil/g,l==="Rayon"?" R☉":" M☉")
+   .replace(/\(rétrograde\)/g,"(retrograde)").replace(/\(la Lune\)/g,"(Moon)").replace(/\s*\(selon les comptes\)/g,"").replace(/\(nuages\)/g,"(clouds)").replace(/\(moyenne\)/g,"(mean)").replace(/\(équateur\)/g,"(equator)").replace(/\(toujours la même face\)/g,"(same face always)")
+   .replace(/ millions °C/g," million °C").replace(/plus de /g,"> ").replace(/environ /g,"~").replace(/ à /g," to ")
+   .replace(/Naine rouge ultra-froide/g,"Ultra-cool red dwarf").replace(/Naine rouge/g,"Red dwarf").replace(/Étoile jaune comme le Soleil/g,"Sun-like yellow star").replace(/Étoile orange-jaune/g,"Orange-yellow star");
+  if(LI===1||LI===8||LI===9)s=s.replace(/(\d),(\d)/g,"$1.$2");
+  return s;
+}
+function rowsT(d){return d.R.map(function(r){return[rl(r[0]),neu(r[1],r[0])];}).filter(function(r){return r[1];});}
+function fact(d){return LI===0?d.f:(EN.f[d.n]||d.f);}
+function sysName(S){return nm(S.n);}
+function sysSub(S){return LI===0?S.sub:(EN.sub[S.id]||S.sub);}
+function sysNote(S){return LI===0?S.note:(EN.note[S.id]||S.note);}
+function sget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function sset(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function detLang(){
+  var codes=LANGS.map(function(l){return l[0];}),cand=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"fr"];
+  for(var i=0;i<cand.length;i++){var c=String(cand[i]||"").toLowerCase().slice(0,2);if(codes.indexOf(c)>=0)return c;}
+  var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}
+  var M=[[/Bucharest|Chisinau/,"ro"],[/Sao_Paulo|Lisbon|Brasilia|Fortaleza|Recife|Azores|Manaus/,"pt"],[/Madrid|Mexico|Bogota|Lima|Santiago|Buenos_Aires|Caracas|Havana|Montevideo|Guatemala|Panama/,"es"],[/Berlin|Vienna|Zurich/,"de"],[/Rome/,"it"],[/Paris|Brussels|Dakar|Abidjan|Algiers|Tunis|Casablanca|Luxembourg/,"fr"],[/Moscow|Kiev|Kyiv|Minsk|Almaty/,"ru"],[/Tokyo/,"ja"],[/Shanghai|Hong_Kong|Taipei|Urumqi|Macau/,"zh"]];
+  for(var j=0;j<M.length;j++)if(M[j][0].test(tz))return M[j][1];
+  return "en";
+}
+var LC0=sget("uv_lang"),LDET=detLang();
+LI=Math.max(0,LANGS.map(function(l){return l[0];}).indexOf(LC0||LDET));
+document.documentElement.lang=LANGS[LI][0];
+function applyStatic(){
+  [].forEach.call(document.querySelectorAll("[data-t]"),function(e){e.textContent=t(e.getAttribute("data-t"));});
+  [].forEach.call(document.querySelectorAll("[data-tp]"),function(e){e.placeholder=t(e.getAttribute("data-tp"));});
+}
+function buildLangs(){
+  var box=$("langs");box.textContent="";
+  var order=LANGS.map(function(l,i){return i;}).sort(function(a,b){return(LANGS[a][0]===LDET?-1:0)-(LANGS[b][0]===LDET?-1:0);});
+  order.forEach(function(i){var b=el("button","lg rp tap"+(i===LI?" on":""),LANGS[i][1]);b.type="button";b.addEventListener("click",function(){setLang(i);});box.appendChild(b);});
+}
+function setLang(i){
+  LI=i;sset("uv_lang",LANGS[i][0]);document.documentElement.lang=LANGS[i][0];
+  applyStatic();buildMenu();buildLangs();
+  if(md&&md.classList.contains("show")&&mb.dataset.m==="lang")showLang();
+}
+function showLang(){
+  mb.textContent="";mb.dataset.m="lang";mb.appendChild(el("h3",null,t("lang_h")));
+  LANGS.forEach(function(l,i){var b=el("button","opt rp tap"+(i===LI?" on":""));b.type="button";var d=el("div");d.appendChild(el("b",null,l[1]));b.appendChild(d);b.appendChild(el("span","ck"));b.addEventListener("click",function(){setLang(i);});mb.appendChild(b);});
+  openM();
+}
+
+// fond d’étoiles
+var stEl=$("st");for(var q=0;q<40;q++){var s0=el("i");s0.style.left=R()*100+"%";s0.style.top=R()*100+"%";s0.style.animationDelay=(-R()*3)+"s";stEl.appendChild(s0);}
+
+// menu
+function buildMenu(){$("list").textContent="";SYS.forEach(function(S,i){
+  var b=el("button","row rp tap");b.type="button";b.style.setProperty("--c",S.c);b.style.setProperty("--i",i);
+  var av=el("div","av");av.appendChild(el("b"));
+  [[34,5+i],[52,9+i]].forEach(function(r){var o=el("i");o.style.inset=((56-r[0])/2)+"px";o.style.animationDuration=r[1]+"s";av.appendChild(o);});
+  var mid=el("div","mid");mid.appendChild(el("div","t",sysName(S)));mid.appendChild(el("div","s",sysSub(S)));
+  b.appendChild(av);b.appendChild(mid);b.appendChild(el("div","meta",neu(S.tag)));
+  b.addEventListener("click",function(){enter(S);});$("list").appendChild(b);
+});}
+buildMenu();
+
+// moteur 3D
+var gl=false,renderer,scene,camera,sunL,grp=null,P=[],ALL=[],focus=null,cur=null,speed=1,simDays=0,view=false,low=false,belt=null;
+var cv=$("cv"),bar=$("bar"),sheet=$("sheet"),lbl=$("labels"),chips=[],sbs=[],labelsOn=true,tour={on:false,t:0,i:-1};
+var cam={th:.7,ph:1.15,r:260,tr:130},Z,pf,lv,tgt,pfo=null,offC=0,offT=0,lastOff=0,collapsed=false;
+
+// ===== Graphismes : 5 niveaux (patate, bas, moyen, haut, ultra) =====
+var QN=["patate","bas","moyen","haut","ultra"];
+var QS={
+  patate:{pr:.6,sm:1,ts:.5,sp:[8,6],sb:[10,8],ss:[12,8],stars:200,belt:60,orb:36,ring:24,cl:0,cap:.033,corona:0,sh:0,phong:0,trails:0,lf:2},
+  bas:{pr:1.25,sm:1,ts:1,sp:[14,10],sb:[18,12],ss:[20,14],stars:500,belt:200,orb:60,ring:48,cl:1,cap:0,corona:0,sh:0,phong:0,trails:0,lf:1},
+  moyen:{pr:1.5,sm:1,ts:2,sp:[20,14],sb:[26,18],ss:[28,20],stars:900,belt:400,orb:90,ring:64,cl:1,cap:0,corona:0,sh:0,phong:1,trails:0,lf:1},
+  haut:{pr:2.25,sm:1.25,ts:2,sp:[32,22],sb:[40,28],ss:[40,28],stars:1600,belt:800,orb:120,ring:96,cl:1,cap:0,corona:1,sh:4,phong:1,trails:0,lf:1},
+  ultra:{pr:3,sm:1.5,ts:4,sp:[48,32],sb:[64,44],ss:[64,44],stars:3000,belt:1800,orb:160,ring:128,cl:1,cap:0,corona:1,sh:6,phong:1,trails:1,lf:1}
+};
+var Q,TS,qMode,qLevel,detLvl,aaInit=false,starPts=null,fpsAvg=0,good=0,hold=2,fcount=0;
+function qn(k){return t("q"+QN.indexOf(k));}
+function prFor(){return Math.min((window.devicePixelRatio||1)*Q.sm,Q.pr);}
+function detect(){
+  var sc=0,ua=navigator.userAgent||"",mob=/Android|iPhone|iPad|iPod|Mobile/i.test(ua),cores=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4,gpu="";
+  try{var c=document.createElement("canvas"),g=c.getContext("webgl")||c.getContext("experimental-webgl"),e=g&&g.getExtension("WEBGL_debug_renderer_info");if(e)gpu=g.getParameter(e.UNMASKED_RENDERER_WEBGL)||"";}catch(x){}
+  if(/SwiftShader|llvmpipe|Software|Microsoft Basic/i.test(gpu))sc-=6;
+  else if(/Mali-4|Mali-T|PowerVR|Adreno[^0-9]*[2-4]\d\d\b|Adreno[^0-9]*5[0-3]\d\b|Mali-G[3-5]\d\b|Intel/i.test(gpu))sc-=2;
+  else if(/RTX|RX ?[5-7]\d{3}|GTX ?1[0-9]{3}|Apple M\d|Adreno[^0-9]*[78]\d\d|Mali-G7\d|Mali-G[89]\d|Immortalis/i.test(gpu))sc+=3;
+  else if(/Apple GPU|GeForce|Radeon|Adreno[^0-9]*6\d\d/i.test(gpu))sc+=1;
+  sc+=cores>=12?3:cores>=8?2:cores>=6?1:cores<=4?-1:0;
+  sc+=mem>=8?2:mem>=4?1:mem<=1?-2:0;
+  sc+=mob?-2:1;
+  return sc<=-3?"patate":sc<=0?"bas":sc<=2?"moyen":sc<=5?"haut":"ultra";
+}
+var pref0=sget("uv_gfx")||"auto";detLvl=detect();qMode=(pref0==="auto"||QS[pref0])?pref0:"auto";qLevel=qMode==="auto"?detLvl:qMode;Q=QS[qLevel];TS=Q.ts;
+function buildStars(){
+  if(starPts){scene.remove(starPts);starPts.geometry.dispose();starPts.material.dispose();}
+  var n=Q.stars,sp=new Float32Array(n*3),col=Q.sh?new Float32Array(n*3):null,pal=[[1,1,1],[.8,.88,1],[1,.9,.78],[1,.8,.8]];
+  for(var k=0;k<n;k++){var u=R()*6.283,v=Math.acos(2*R()-1);sp[k*3]=500*Math.sin(v)*Math.cos(u);sp[k*3+1]=500*Math.cos(v);sp[k*3+2]=500*Math.sin(v)*Math.sin(u);
+    if(col){var p=pal[(R()*4)|0],b=.45+R()*.55;col[k*3]=p[0]*b;col[k*3+1]=p[1]*b;col[k*3+2]=p[2]*b;}}
+  var sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));if(col)sg.setAttribute("color",new THREE.BufferAttribute(col,3));
+  starPts=new THREE.Points(sg,new THREE.PointsMaterial({color:col?0xffffff:0xcdd8ff,size:col?1.8:1.5,sizeAttenuation:false,vertexColors:!!col}));scene.add(starPts);
+}
+function rebuild(){
+  var idx=focus?ALL.indexOf(focus):-1;build(cur);
+  lbl.textContent="";ALL.forEach(function(d){var e=el("div","lb",nm(d.n));lbl.appendChild(e);d.lb=e;});
+  focus=idx>=0?ALL[idx]:null;pfo=null;
+}
+function setLevel(lv){
+  qLevel=lv;Q=QS[lv];TS=Q.ts;
+  if(gl){renderer.setPixelRatio(prFor());resize();buildStars();if(cur)rebuild();}
+}
+function autoStep(i){hold=3;good=0;setLevel(QN[i]);toast(t("autoToast",qn(QN[i])));if(md&&md.classList.contains("show")&&mb.dataset.m==="gfx")showGfx();}
+function setQ(m){
+  qMode=m;sset("uv_gfx",m);hold=3;good=0;
+  setLevel(m==="auto"?detLvl:m);showGfx();
+}
+function showGfx(){
+  mb.textContent="";mb.dataset.m="gfx";mb.appendChild(el("h3",null,t("gfx")));
+  mb.appendChild(el("p","fpsl",t("gfx_det",qn(detLvl),qn(qLevel))+(fpsAvg?" · "+t("fps",fpsAvg):"")));
+  [["auto",t("auto"),t("auto_d")]].concat(QN.map(function(k,i){return[k,qn(k),t("d"+i)];})).forEach(function(o){
+    var b=el("button","opt rp tap"+(qMode===o[0]?" on":""));b.type="button";var d=el("div");d.appendChild(el("b",null,o[1]));d.appendChild(el("span",null,o[2]));b.appendChild(d);b.appendChild(el("span","ck"));
+    b.addEventListener("click",function(){setQ(o[0]);});mb.appendChild(b);});
+  openM();
+}
+
+function resize(){if(!gl)return;lastOff=-1;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+function initGL(){
+  if(typeof THREE==="undefined")return false;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:aaInit,powerPreference:"high-performance"});}catch(e){return false;}
+  renderer.setClearColor(0x060912,1);renderer.setPixelRatio(prFor());
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(50,1,.3,1500);
+  buildStars();
+  scene.add(new THREE.AmbientLight(0x6070a0,.28));
+  sunL=new THREE.PointLight(0xfff0dc,1.7,0,1);scene.add(sunL);
+  Z=new THREE.Vector3();pf=new THREE.Vector3();lv=new THREE.Vector3();tgt=new THREE.Vector3();
+  return true;
+}
+gl=initGL();addEventListener("resize",resize);resize();
+
+// ===== Planètes procédurales (haut / ultra) =====
+var VSH="varying vec3 vP;varying vec3 vN;varying vec3 vW;void main(){vP=position;vN=normalize((modelMatrix*vec4(normal,0.0)).xyz);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}";
+var FSH=[
+"uniform vec3 uC1;uniform vec3 uC2;uniform vec3 uC3;uniform vec3 uRim;",
+"uniform float uMode;uniform float uOct;uniform float uSeed;uniform float uBands;uniform float uRimK;uniform float uSpec;uniform float uCity;",
+"varying vec3 vP;varying vec3 vN;varying vec3 vW;",
+"float hs(vec3 p){p=fract(p*0.3183099+vec3(0.1));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
+"float nz(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);",
+" float a=mix(mix(hs(i),hs(i+vec3(1.0,0.0,0.0)),f.x),mix(hs(i+vec3(0.0,1.0,0.0)),hs(i+vec3(1.0,1.0,0.0)),f.x),f.y);",
+" float b=mix(mix(hs(i+vec3(0.0,0.0,1.0)),hs(i+vec3(1.0,0.0,1.0)),f.x),mix(hs(i+vec3(0.0,1.0,1.0)),hs(i+vec3(1.0,1.0,1.0)),f.x),f.y);",
+" return mix(a,b,f.z);}",
+"float fbm(vec3 p){float a=0.5;float s=0.0;float nrm=0.0;for(int i=0;i<7;i++){if(float(i)>=uOct)break;s+=a*nz(p);nrm+=a;p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s/nrm;}",
+"void main(){",
+" vec3 n=normalize(vN);vec3 L=normalize(-vW);vec3 V=normalize(cameraPosition-vW);",
+" vec3 u=normalize(vP);float lat=u.y;",
+" vec3 p=u*2.2+vec3(uSeed*7.3,uSeed*3.1,uSeed*1.9);",
+" vec3 col=uC1;float landv=0.0;",
+" if(uMode<0.5){",
+"  float f=fbm(p*2.5);float r=fbm(p*9.0+vec3(3.0));",
+"  col=mix(uC1,uC2,smoothstep(0.35,0.65,f));col=mix(col,uC3,smoothstep(0.55,0.85,r)*0.6);col*=0.75+0.5*r;",
+" }else if(uMode<1.5){",
+"  landv=fbm(p*1.6);float sea=smoothstep(0.5,0.54,landv);",
+"  vec3 ocean=mix(uC1*0.55,uC1,smoothstep(0.2,0.5,landv));",
+"  float mt=fbm(p*8.0);vec3 ground=mix(uC2,uC3,mt);",
+"  col=mix(ocean,ground,sea);",
+"  float ice=smoothstep(0.78,0.92,abs(lat)+0.1*fbm(p*5.0));col=mix(col,vec3(0.95,0.97,1.0),ice);",
+" }else if(uMode<2.5){",
+"  float w=fbm(vec3(p.x*1.2,p.y*3.0,p.z*1.2)*1.5)*0.6;",
+"  float b=sin((lat+w*0.35)*uBands*3.14159)*0.5+0.5;float b2=fbm(vec3(p.x*3.0,lat*18.0,p.z*3.0));",
+"  col=mix(uC1,uC2,b);col=mix(col,uC3,smoothstep(0.45,0.75,b2)*0.45);",
+" }else if(uMode<3.5){",
+"  float f=fbm(p*3.0);float cr=fbm(p*14.0);col=mix(uC1,uC2,f);col=mix(col,uC3,smoothstep(0.6,0.85,cr)*0.7);",
+" }else{",
+"  float f=fbm(p*3.5);float g=fbm(p*10.0);col=mix(uC1,uC2,g);float glow=1.0-smoothstep(0.45,0.55,f);col=mix(col,uC3,glow*smoothstep(0.3,0.6,fbm(p*6.0)));",
+" }",
+" float nl=dot(n,L);float term=smoothstep(-0.08,0.28,nl);",
+" vec3 lit=col*(0.06+0.94*term);",
+" if(uSpec>0.0&&uMode>0.5&&uMode<1.5){vec3 H=normalize(L+V);float spc=pow(max(dot(n,H),0.0),48.0);lit+=vec3(0.5)*spc*uSpec*(1.0-smoothstep(0.5,0.54,landv))*term;}",
+" if(uCity>0.5&&uMode>0.5&&uMode<1.5){float ld=smoothstep(0.54,0.6,landv);float dots=step(0.72,nz(p*40.0));lit+=vec3(1.0,0.8,0.4)*dots*ld*(1.0-term)*0.9;}",
+" float rim=pow(1.0-max(dot(n,V),0.0),3.0);lit+=uRim*rim*term*uRimK;",
+" gl_FragColor=vec4(lit,1.0);",
+"}"].join("\n");
+var shOK=null,shToast=false;
+function planetMat(d,oct){
+  var tx=d.tx,bl=tx.blobs||[],m=0,c1,c2,c3,bands=6,rim="#6fb3ff",rk=0,seed=0,i,nmx=d.n||"";
+  function C(h){return new THREE.Color(h||tx.b);}
+  if(tx.bands){m=2;c1=C(tx.bands[0]);c2=C(tx.bands[1]);c3=C(tx.bands[2]);bands=({Jupiter:14,Saturne:9,Uranus:3,Neptune:5,"Vénus":3})[nmx]||6;rk=({Jupiter:.2,Saturne:.25,Uranus:.4,Neptune:.4,"Vénus":.8})[nmx]||.3;rim=nmx==="Vénus"?"#ffd9a0":(nmx==="Uranus"?"#8fe0e8":"#9ab8ff");}
+  else if(tx===T.ocean||tx===T.mint){m=1;c1=C(tx.b);c2=C(bl[0]);c3=C(bl[1]);rk=tx===T.ocean?.9:.5;rim=tx===T.ocean?"#6fb3ff":"#8fe0c0";}
+  else if(tx===T.lava){m=4;c1=C("#2a1410");c2=C(tx.b);c3=C("#ff7a2a");}
+  else if(tx===T.ice){m=3;c1=C(tx.b);c2=C(bl[1]);c3=C(bl[2]);}
+  else{m=0;c1=C(tx.b);c2=C(bl[1]||bl[0]);c3=C(bl[2]||bl[0]);if(nmx==="Mars"){rk=.25;rim="#e0a07a";}}
+  for(i=0;i<nmx.length;i++)seed=(seed*31+nmx.charCodeAt(i))%17;
+  return new THREE.ShaderMaterial({vertexShader:VSH,fragmentShader:FSH,uniforms:{uC1:{value:c1},uC2:{value:c2},uC3:{value:c3},uRim:{value:new THREE.Color(rim)},uMode:{value:m},uOct:{value:oct},uSeed:{value:seed},uBands:{value:bands},uRimK:{value:rk},uSpec:{value:oct>=6&&m===1?1:0},uCity:{value:(oct>=6&&nmx==="Terre")?1:0}}});
+}
+function shaderTest(){
+  if(shOK!==null)return shOK;
+  var bad=false,old=console.error;
+  console.error=function(){var s=[].join.call(arguments," ");if(/shader|WebGLProgram|GLSL|program/i.test(s))bad=true;old.apply(console,arguments);};
+  try{var sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.PlaneGeometry(1,1),planetMat({n:"t",tx:T.rock},4)));renderer.compile(sc,camera);}catch(e){bad=true;}
+  console.error=old;shOK=!bad;return shOK;
+}
+function glowTex(rgb,a0,a1,size){var c=document.createElement("canvas");c.width=c.height=size;var x=c.getContext("2d"),h=size/2,gr=x.createRadialGradient(h,h,size*.05,h,h,h);gr.addColorStop(0,"rgba("+rgb+","+a0+")");gr.addColorStop(.35,"rgba("+rgb+","+a1+")");gr.addColorStop(1,"rgba("+rgb+",0)");x.fillStyle=gr;x.fillRect(0,0,size,size);return new THREE.CanvasTexture(c);}
+function build(S){
+  if(grp){scene.remove(grp);grp.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
+  grp=new THREE.Group();scene.add(grp);P=[];ALL=[];belt=null;
+  sunL.color.set(S.star.c);
+  var wantSh=!!Q.sh,okSh=wantSh&&shaderTest();
+  if(wantSh&&!okSh&&!shToast){shToast=true;toast(t("shfail"));}
+  [S.star].concat(S.planets).forEach(function(d){
+    var isS=!!d.star;
+    d.rad=isS?d.rad:(d.vr||.9*Math.sqrt(d.re||1));d.dist=isS?0:S.dm(d.a);d.ph=d.ph||R()*6.283;d.tilt=d.tilt||0;d.rot=d.rot||d.per*24;d.R=d.R||rows(d);
+    d.trail=null;d.spr=null;d.cl=null;d.mo=null;
+    var g=new THREE.Group(),tg=new THREE.Group();tg.rotation.z=d.tilt*Math.PI/180;g.add(tg);
+    var useSh=okSh&&!isS,t0=useSh?null:tex(d.tx),mat;
+    if(isS)mat=new THREE.MeshBasicMaterial({map:t0});
+    else if(useSh)mat=planetMat(d,Q.sh);
+    else mat=Q.phong?new THREE.MeshPhongMaterial({map:t0,bumpMap:t0,bumpScale:1.4,shininess:d.n==="Terre"?30:6,specular:0x222222}):new THREE.MeshLambertMaterial({map:t0});
+    var seg=isS?Q.ss:(d.rad>1.5?Q.sb:Q.sp);
+    var m=new THREE.Mesh(new THREE.SphereGeometry(d.rad,seg[0],seg[1]),mat);tg.add(m);
+    if(isS){
+      var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(d.gc,.95,.3,128),blending:THREE.AdditiveBlending,depthWrite:false}));spr.scale.set(d.rad*5.2,d.rad*5.2,1);g.add(spr);d.spr=spr;
+      if(Q.corona){var s2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(d.gc,.28,.1,128),blending:THREE.AdditiveBlending,depthWrite:false}));s2.scale.set(d.rad*10,d.rad*10,1);g.add(s2);}
+    }
+    if(d.ring){var rc=document.createElement("canvas");rc.width=256;rc.height=2;var rx=rc.getContext("2d"),lg=rx.createLinearGradient(0,0,256,0);
+      [[0,"rgba(200,180,140,0)"],[.12,"rgba(210,190,150,.55)"],[.38,"rgba(230,215,175,.85)"],[.45,"rgba(40,30,20,.1)"],[.55,"rgba(225,205,165,.8)"],[.9,"rgba(190,170,130,.5)"],[1,"rgba(190,170,130,0)"]].forEach(function(s){lg.addColorStop(s[0],s[1]);});
+      rx.fillStyle=lg;rx.fillRect(0,0,256,2);
+      var ri=d.rad*1.35,ro=d.rad*2.4,rg=new THREE.RingGeometry(ri,ro,Q.ring),pos=rg.attributes.position,uv=rg.attributes.uv,v3=new THREE.Vector3();
+      for(var z=0;z<pos.count;z++){v3.fromBufferAttribute(pos,z);uv.setXY(z,(v3.length()-ri)/(ro-ri),.5);}
+      var ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),side:THREE.DoubleSide,transparent:true,depthWrite:false}));ring.rotation.x=Math.PI/2;tg.add(ring);}
+    if(d.moon){var mt0=tex({b:"#a8a8a8",blobs:["#8a8a8a","#bdbdbd","#777"],n:60,s:5}),mo=new THREE.Mesh(new THREE.SphereGeometry(.26,Math.max(8,Q.sp[0]-2),Math.max(6,Q.sp[1]-1)),Q.phong?new THREE.MeshPhongMaterial({map:mt0,bumpMap:mt0,bumpScale:1.6,shininess:4,specular:0x111111}):new THREE.MeshLambertMaterial({map:mt0}));g.add(mo);
+      d.mo={n:"Lune",c:"#c9c9c9",rad:.26,min:1.8,g:{position:new THREE.Vector3()},m:mo,R:[["Diamètre","3 474 km"],["Distance à la Terre","384 400 km (moyenne)"],["Révolution","27,3 jours"],["Rotation","27,3 jours (toujours la même face)"],["Gravité","1,62 m/s²"],["Température","−173 à 127 °C"]],f:"Elle s’éloigne de la Terre d’environ 3,8 cm par an. Ses phases durent 29,5 jours, et elle provoque la plus grande partie des marées. Distance Terre-Lune compressée ici pour rester visible."};}
+    if(d.n==="Terre"&&Q.cl){var cs=Math.min(Math.max(TS,1),4),cc=document.createElement("canvas");cc.width=128*cs;cc.height=64*cs;var c2=cc.getContext("2d");c2.scale(cs,cs);for(var cq=0;cq<45*Math.ceil(cs/2);cq++){c2.globalAlpha=.3+R()*.4;c2.fillStyle="#fff";c2.beginPath();c2.ellipse(R()*128,6+R()*52,4+R()*12,1.5+R()*3,0,0,6.3);c2.fill();}
+      d.cl=new THREE.Mesh(new THREE.SphereGeometry(d.rad*1.03,Q.sp[0],Q.sp[1]),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false}));tg.add(d.cl);}
+    grp.add(g);d.g=g;d.m=m;
+    if(!isS){var pts=[];for(var w=0;w<=Q.orb;w++){var an=w/Q.orb*6.2832;pts.push(new THREE.Vector3(Math.cos(an)*d.dist,0,Math.sin(an)*d.dist));}
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x3a4666,transparent:true,opacity:.6})));
+      if(Q.trails){var N=40,tp=new Float32Array(N*3),tc=new Float32Array(N*3),col=new THREE.Color(d.c);for(var u=0;u<N;u++){var f=u/(N-1);f=f*f;tc[u*3]=col.r*f;tc[u*3+1]=col.g*f;tc[u*3+2]=col.b*f;}
+        var tgm=new THREE.BufferGeometry();tgm.setAttribute("position",new THREE.BufferAttribute(tp,3));tgm.setAttribute("color",new THREE.BufferAttribute(tc,3));
+        var tl=new THREE.Line(tgm,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));tl.frustumCulled=false;grp.add(tl);d.trail={g:tgm,p:tp,n:N,init:false};}}
+    P.push(d);ALL.push(d);if(d.mo)ALL.push(d.mo);
+  });
+  if(S.belt){var nb=Q.belt,bp=new Float32Array(nb*3);for(var b=0;b<nb;b++){var a=R()*6.283,r=S.belt[0]+R()*(S.belt[1]-S.belt[0]);bp[b*3]=Math.cos(a)*r;bp[b*3+1]=(R()-.5)*.8;bp[b*3+2]=Math.sin(a)*r;}
+    var bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.BufferAttribute(bp,3));belt=new THREE.Points(bg,new THREE.PointsMaterial({color:0x9a8f80,size:1.4,sizeAttenuation:false}));grp.add(belt);}
+}
+// interface du viewer
+function orb(col){var o=el("span","orb");o.style.setProperty("--o",col);return o;}
+function chip(name,col,fn,ov){var b=el("button","chip rp tap");b.type="button";b.style.setProperty("--c",col);if(ov)b.innerHTML=ic("compass");else b.appendChild(orb(col));b.appendChild(document.createTextNode(name));b.addEventListener("click",fn);bar.appendChild(b);chips.push(b);}
+function setSpeeds(S){var box=$("speeds");box.textContent="";sbs=[];
+  [["p",0],[t("real"),1/86400]].concat(S.spd).forEach(function(s){var b=el("button","seg rp");b.type="button";if(s[0]==="p"){b.innerHTML=ic("pause");b.setAttribute("aria-label","Pause");}else b.textContent=spdL(s[0]);b.dataset.v=s[1];b.addEventListener("click",function(){speed=s[1];updSp();});box.appendChild(b);sbs.push(b);});
+  speed=S.sd;updSp();}
+function updSp(){sbs.forEach(function(b){b.classList.toggle("on",parseFloat(b.dataset.v)===speed);});}
+function select(i,auto){
+  if(!auto)stopTour();
+  focus=i<0?null:ALL[i];
+  chips.forEach(function(c,k){var on=k===i+1;c.classList.toggle("on",on);if(on){c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");}});
+  if(focus){cam.tr=Math.max(focus.rad*4.2,focus.min||6);
+    $("so").style.setProperty("--o",focus.c);$("sn").textContent=nm(focus.n);
+    var h="";rowsT(focus).forEach(function(r){h+="<div><span>"+r[0]+"</span><b>"+r[1]+"</b></div>";});
+    $("rw").innerHTML=h;$("fact").textContent=fact(focus);$("aia").textContent="";$("aibox").hidden=true;
+    sheet.classList.add("show");sheet.scrollTop=0;
+    var ac=chips[i+1];if(ac&&ac.scrollIntoView)ac.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  }else{cam.tr=cur?cur.cr:130;sheet.classList.remove("show");}updOff();
+}
+function updOff(){offT=focus?(collapsed?30:Math.min($("sb").scrollHeight+70,innerHeight*.48)/2):0;}
+function setMin(v){collapsed=v;sheet.classList.toggle("min",v);updOff();}
+$("mn").addEventListener("click",function(){setMin(!collapsed);});
+(function(){var y0=null;function dn(e){y0=e.clientY;}
+  function up(e){if(y0==null)return;var d=e.clientY-y0;y0=null;if(d>28&&!collapsed)setMin(true);else if(d<-28&&collapsed)setMin(false);else if(Math.abs(d)<6&&e.currentTarget.classList.contains("grab"))setMin(!collapsed);}
+  [sheet.querySelector(".grab"),sheet.querySelector(".sh")].forEach(function(h){h.addEventListener("pointerdown",dn);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",function(){y0=null;});});})();
+function enter(S){
+  if(!gl){toast(t("no3d"));return;}
+  cur=S;build(S);simDays=0;pfo=null;focus=null;fc=0;acc=0;hold=2;good=0;
+  $("vt").textContent=sysName(S);$("note").textContent=sysNote(S);
+  lbl.textContent="";ALL.forEach(function(d){var e=el("div","lb",nm(d.n));lbl.appendChild(e);d.lb=e;});lbl.style.display=labelsOn?"block":"none";
+  bar.textContent="";chips=[];
+  chip(t("overview"),S.c,function(){select(-1);},true);
+  ALL.forEach(function(d,i){chip(nm(d.n),d.c,function(){select(i);});});
+  setSpeeds(S);
+  cam.th=.7;cam.ph=1.15;cam.r=S.cr*2;tgt.set(0,0,0);select(-1);
+  view=true;document.body.classList.add("in-view");
+}
+function leave(){stopTour();view=false;document.body.classList.remove("in-view");}
+$("back").addEventListener("click",leave);
+$("x").addEventListener("click",function(){select(-1);});
+$("tNames").addEventListener("click",function(){labelsOn=!labelsOn;this.classList.toggle("on",labelsOn);lbl.style.display=labelsOn?"block":"none";});
+
+// visite guidée
+function tourUI(){var b=$("tTour");b.innerHTML=ic(tour.on?"stop":"play");b.classList.toggle("on",tour.on);}
+function nextTour(){tour.i=(tour.i+1)%(ALL.length+1);var end=tour.i>=ALL.length;select(end?-1:tour.i,true);tour.t=end?4:7;}
+function stopTour(){if(!tour.on)return;tour.on=false;tourUI();}
+function startTour(){tour.on=true;tour.i=-1;tour.t=0;tourUI();}
+$("tTour").addEventListener("click",function(){if(tour.on)stopTour();else startTour();});
+
+// son d’ambiance
+var ac=null,sgn=null,sOn=false;
+function updSnd(){var h=ic(sOn?"snd1":"snd0");$("tSnd").innerHTML=h;$("bSndI").innerHTML=h;$("tSnd").classList.toggle("on",sOn);$("bSnd").classList.toggle("on",sOn);}
+function snd(on){
+  if(on&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();var m=ac.createGain();m.gain.value=0;var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=500;f.connect(m);m.connect(ac.destination);
+    [55,82.4,110.3,164.9].forEach(function(fr,i){var o=ac.createOscillator();o.type=i%2?"sine":"triangle";o.frequency.value=fr;o.detune.value=(i-1.5)*6;var g=ac.createGain();g.gain.value=.25;o.connect(g);g.connect(f);o.start();});
+    var l=ac.createOscillator();l.frequency.value=.07;var lg=ac.createGain();lg.gain.value=250;l.connect(lg);lg.connect(f.frequency);l.start();sgn=m;}catch(e){ac=null;toast(t("nosnd"));return;}}
+  if(!ac)return;if(ac.state==="suspended")ac.resume();
+  sgn.gain.setTargetAtTime(on?.18:0,ac.currentTime,.8);sOn=on;updSnd();
+}
+$("tSnd").addEventListener("click",function(){snd(!sOn);});$("bSnd").addEventListener("click",function(){snd(!sOn);});
+
+// feuille modale : records et quiz
+var md=$("modal"),mb=$("mbody"),scr=$("scrim");
+function openM(){md.classList.add("show");scr.classList.add("show");md.scrollTop=0;}
+function closeM(){md.classList.remove("show");scr.classList.remove("show");}
+scr.addEventListener("click",closeM);
+var REC=[["Étoile la plus proche","Proxima Centauri · 4,24 années-lumière","prox","Proxima Centauri"],["Année la plus courte","55 Cancri e · 0,74 jour (environ 18 heures)","c55","55 Cancri e"],["Orbite la plus serrée","TRAPPIST-1 b · 0,0115 UA de son étoile","tr1","TRAPPIST-1 b"],["Année la plus longue","Neptune · 164,8 ans","sol","Neptune"],["Planète la plus massive","55 Cancri d · environ 3 à 4 fois Jupiter","c55","55 Cancri d"],["Planète la plus chaude du système solaire","Vénus · 464 °C, plus chaude que Mercure !","sol","Vénus"],["Famille la plus nombreuse","Système solaire et Kepler-90 · 8 planètes","k90","Kepler-90"],["Étoile solitaire la plus proche","Étoile de Barnard · 5,96 années-lumière","brn","Étoile de Barnard"]];
+function showRec(){mb.textContent="";mb.dataset.m="rec";mb.appendChild(el("h3",null,t("rec_t")));
+  REC.forEach(function(r,n){var b=el("button","rec rp tap");b.type="button";b.style.setProperty("--i",n);
+    var i=el("span","ri");i.innerHTML=ic("trophy");var d=el("div");d.appendChild(el("b",null,LI===0?r[0]:EN.rec[n][0]));d.appendChild(el("span",null,LI===0?r[1]:EN.rec[n][1]));
+    b.appendChild(i);b.appendChild(d);b.insertAdjacentHTML("beforeend",ic("chev"));
+    b.addEventListener("click",function(){closeM();var S=SYS.filter(function(z){return z.id===r[2];})[0];enter(S);var k=ALL.map(function(x){return x.n;}).indexOf(r[3]);if(k>=0)select(k);});mb.appendChild(b);});
+  openM();}
+var QZ=[["Quelle est l’étoile la plus proche du Soleil ?","Proxima Centauri","Sirius","L’étoile de Barnard","Véga"],["Quelle planète est la plus chaude du système solaire ?","Vénus","Mercure","Mars","Jupiter"],["Combien de planètes autour de TRAPPIST-1 ?","7","5","8","9"],["Quelle planète tourne couchée sur le côté ?","Uranus","Neptune","Mars","Saturne"],["Combien de temps la lumière du Soleil met-elle pour atteindre la Terre ?","Environ 8 minutes","Environ 8 secondes","Environ 8 heures","Environ 8 jours"],["Comment Kepler-90i a-t-elle été découverte ?","Grâce à une IA","Par un astronaute","Avec un télescope amateur","Par une sonde sur place"],["Combien de jours dure une année sur Mercure ?","88 jours","365 jours","24 heures","12 ans"],["Quelle planète est, en moyenne, moins dense que l’eau ?","Saturne","Jupiter","La Terre","Mars"],["Sur Vénus, la durée d’un jour est…","Plus longue que son année","Plus courte que celle de la Terre","Égale à 24 h","Impossible à mesurer"]];
+function sh2(a){return a.slice().sort(function(){return R()-.5;});}
+function quiz(){var order=sh2(QZ.map(function(q,i){return i;})).slice(0,5),i=0,pts=0;
+  function step(){mb.textContent="";mb.dataset.m="quiz";
+    if(i>=order.length){mb.appendChild(el("div","score",pts+" / "+order.length));var p=el("p","sub",pts>=5?t("m1"):pts>=3?t("m2"):t("m3"));p.style.textAlign="center";mb.appendChild(p);var r=el("button","act rp tap",t("replay"));r.type="button";r.style.cssText="display:flex;margin:16px auto 0";r.addEventListener("click",quiz);mb.appendChild(r);return;}
+    var qi=order[i],q=LI===0?QZ[qi]:EN.qz[qi];
+    mb.appendChild(el("div","qp",t("q_n",i+1,order.length)));mb.appendChild(el("div","qq",q[0]));
+    var locked=false;sh2(q.slice(1)).forEach(function(o){var b=el("button","qo rp tap",o);b.type="button";b.addEventListener("click",function(){if(locked)return;locked=true;var ok=o===q[1];if(ok)pts++;b.classList.add(ok?"ok":"ko");if(!ok)[].forEach.call(mb.querySelectorAll(".qo"),function(x){if(x.firstChild&&x.firstChild.nodeValue===q[1])x.classList.add("ok");});setTimeout(function(){i++;step();},1100);});mb.appendChild(b);});}
+  step();openM();}
+$("bRec").addEventListener("click",showRec);$("bGfx").addEventListener("click",showGfx);$("bLang").addEventListener("click",showLang);$("tGfx").addEventListener("click",showGfx);
+addEventListener("keydown",function(e){if(e.key==="Escape"){if(md.classList.contains("show"))closeM();else if(focus)select(-1);}});$("bQuiz").addEventListener("click",quiz);
+
+// question à l’IA
+var smp=null;
+async function askAI(q){var out=$("aia");out.textContent="…";
+  if(!(window.claude&&window.claude.use)){out.textContent=t("ai_na");return;}
+  try{if(!smp)smp=await window.claude.use("sample");if(!smp){out.textContent=t("ai_na");return;}
+    var data=focus.R.map(function(r){return r[0]+" : "+r[1];}).join(" ; ");
+    var r=await smp("Tu es un guide du cosmos qui parle français, simplement et avec enthousiasme, à un collégien. Objet observé : "+focus.n+" (système : "+cur.n+"). Données affichées : "+data+". Fait : "+focus.f+"\nRéponds en 4 phrases maximum, dans la langue : "+LANGS[LI][1]+", honnêtement, et dis quand tu n’es pas sûr. Question : "+q,{cache:false,modelTier:"default"});
+    out.textContent=r.text;
+  }catch(e){out.textContent=e&&e.code==="not_granted"?t("ai_deny"):t("ai_err");}}
+function sendAI(){var q=$("aiq").value.trim();if(!q||!focus)return;$("aiq").value="";askAI(q);}
+$("aib").addEventListener("click",function(){var b=$("aibox");b.hidden=!b.hidden;if(!b.hidden)$("aiq").focus();});
+$("aisend").addEventListener("click",sendAI);$("aiq").addEventListener("keydown",function(e){if(e.key==="Enter")sendAI();});
+
+// caméra et gestes
+function place(){var tp=focus?focus.g.position:Z;if(focus&&pfo===focus){tgt.x+=tp.x-pf.x;tgt.z+=tp.z-pf.z;}pfo=focus;pf.copy(tp);tgt.lerp(tp,.1);
+  cam.r+=(cam.tr-cam.r)*.07;var s=Math.sin(cam.ph);
+  camera.position.set(tgt.x+cam.r*s*Math.cos(cam.th),tgt.y+cam.r*Math.cos(cam.ph),tgt.z+cam.r*s*Math.sin(cam.th));camera.lookAt(tgt);}
+var ptrs={},moved=0,pd=0,cnt=0;
+function pdist(){var a=Object.keys(ptrs);if(a.length<2)return 0;var p=ptrs[a[0]],q=ptrs[a[1]];return Math.hypot(p.x-q.x,p.y-q.y);}
+function minR(){return focus?focus.rad*2.3:8;}
+function maxR(){return cur?cur.cmax:240;}
+cv.addEventListener("pointerdown",function(e){stopTour();try{cv.setPointerCapture(e.pointerId);}catch(x){}ptrs[e.pointerId]={x:e.clientX,y:e.clientY};cnt=Object.keys(ptrs).length;if(cnt===1)moved=0;pd=pdist();});
+cv.addEventListener("pointermove",function(e){var p=ptrs[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(Object.keys(ptrs).length===1){cam.th-=dx*.006;cam.ph=Math.min(2.9,Math.max(.2,cam.ph-dy*.006));moved+=Math.abs(dx)+Math.abs(dy);}
+  else{var d=pdist();if(pd&&d)cam.tr=Math.min(maxR(),Math.max(minR(),cam.tr*pd/d));pd=d;moved+=9;}});
+cv.addEventListener("pointerup",function(e){var was=Object.keys(ptrs).length;delete ptrs[e.pointerId];if(was===1&&cnt===1&&moved<8)pick(e.clientX,e.clientY);pd=pdist();});
+function drop(e){delete ptrs[e.pointerId];pd=pdist();}
+cv.addEventListener("pointercancel",drop);cv.addEventListener("lostpointercapture",drop);
+cv.addEventListener("wheel",function(e){e.preventDefault();cam.tr=Math.min(maxR(),Math.max(minR(),cam.tr*(1+e.deltaY*.001)));},{passive:false});
+function pick(x,y){var best=-1,bd=34;ALL.forEach(function(d,i){lv.copy(d.g.position).project(camera);if(lv.z>1)return;var sx=(lv.x+1)/2*innerWidth,sy=(1-lv.y)/2*innerHeight,dd=Math.hypot(sx-x,sy-y);if(dd<bd){bd=dd;best=i;}});if(best>=0)select(best);}
+
+// boucle de rendu
+var last=performance.now(),acc=0,fc=0;
+function loop(now){requestAnimationFrame(loop);
+  var raw=(now-last)/1000;if(!gl||!view||!cur){last=now;return;}if(Q.cap&&raw<Q.cap-.002)return;last=now;var dt=Math.min(raw,.05);fcount++;
+  acc+=Math.min(raw,.1);if(++fc===90){var avg=acc/90;fpsAvg=Math.round(1/avg);acc=0;fc=0;if(hold>0)hold--;else if(qMode==="auto"){var qi=QN.indexOf(qLevel);if(avg>.036&&qi>0){autoStep(qi-1);}else if(avg<.0185){good++;if(good>=3&&qi<QN.indexOf(detLvl)){autoStep(qi+1);}}else good=0;}}
+  simDays+=dt*speed;if(tour.on){tour.t-=dt;if(tour.t<=0)nextTour();}
+  P.forEach(function(d){
+    if(!d.star){var a=d.ph+6.2832*simDays/d.per;d.g.position.set(Math.cos(a)*d.dist,0,Math.sin(a)*d.dist);}
+    var w=6.2832*24/d.rot*speed;d.m.rotation.y+=dt*Math.max(-.6,Math.min(.6,w));
+    if(d.cl)d.cl.rotation.y=d.m.rotation.y*1.08;
+    if(d.trail){var tr=d.trail,tp=tr.p,ps=d.g.position;if(!tr.init){for(var u=0;u<tr.n;u++){tp[u*3]=ps.x;tp[u*3+1]=ps.y;tp[u*3+2]=ps.z;}tr.init=true;}else if(speed>=.2&&(fcount&1)===0)tp.copyWithin(0,3);tp[(tr.n-1)*3]=ps.x;tp[(tr.n-1)*3+1]=ps.y;tp[(tr.n-1)*3+2]=ps.z;tr.g.attributes.position.needsUpdate=true;}
+    if(d.star){var sc=d.rad*5.2*(1+.04*Math.sin(now/700+d.rad));d.spr.scale.set(sc,sc,1);}
+    if(d.mo){var ma=6.2832*simDays/27.3,mm=d.mo.m;mm.position.set(Math.cos(ma)*1.9,0,Math.sin(ma)*1.9);mm.rotation.y=-ma;d.mo.g.position.set(d.g.position.x+mm.position.x,0,d.g.position.z+mm.position.z);}
+  });
+  if(!focus&&!Object.keys(ptrs).length)cam.th+=dt*.03;if(tour.on&&focus)cam.th+=dt*.12;
+  offC+=(offT-offC)*.14;if(Math.abs(offT-offC)<.5)offC=offT;if(offC!==lastOff){lastOff=offC;if(offC)camera.setViewOffset(innerWidth,innerHeight,0,offC,innerWidth,innerHeight);else camera.clearViewOffset();}
+  place();renderer.render(scene,camera);
+  if(labelsOn&&fcount%Q.lf===0){ALL.forEach(function(d){var l=d.lb;if(!l)return;lv.copy(d.g.position).project(camera);if(lv.z>1||(d.min&&focus!==d&&cam.r>40)){l.style.display="none";return;}l.style.display="block";l.style.transform="translate("+((lv.x+1)/2*innerWidth).toFixed(0)+"px,"+((1-lv.y)/2*innerHeight).toFixed(0)+"px) translate(-50%,-135%)";});}
+}
+requestAnimationFrame(loop);
+
+// intro : voyage à la vitesse de la lumière
+(function(){
+  var iw=$("intro"),wc=$("warp"),x=wc.getContext("2d"),W,H,M,S=[],sp=.12,t0=0,done=false,fl=false;
+  var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,DUR=rm?500:2700;
+  function rs(){W=wc.width=innerWidth;H=wc.height=innerHeight;M=Math.hypot(W,H)/2;}rs();addEventListener("resize",rs);
+  for(var i=0;i<130;i++)S.push({a:R()*6.283,r:R()});
+  var last2=performance.now();
+  try{if(sessionStorage.getItem("uv_skip")){sessionStorage.removeItem("uv_skip");done=true;document.body.classList.remove("intro");iw.classList.add("done");}}catch(e){}
+  function finish(){done=true;document.body.classList.remove("intro");iw.classList.add("done");$("flash").classList.remove("on");x.clearRect(0,0,W,H);}
+  function fr(now){
+    if(done)return;requestAnimationFrame(fr);
+    var dt=Math.min((now-last2)/1000,.05);last2=now;
+    if(t0){var t=(now-t0)/DUR;sp=.12+24*t*t*t;if(t>=.82&&!fl){fl=true;$("flash").classList.add("on");}if(t>=1){finish();return;}}
+    x.clearRect(0,0,W,H);var cx=W/2,cy=H/2,fast=sp>3;
+    for(var j=0;j<S.length;j++){var s=S[j],k=s.r+.03;s.r+=k*sp*dt;
+      if(s.r>1.15){s.r=.01+R()*.06;s.a=R()*6.283;continue;}
+      var tail=Math.max(0,s.r-k*sp*.07),ca=Math.cos(s.a),sa=Math.sin(s.a);
+      x.strokeStyle=(fast?"rgba(175,205,255,":"rgba(255,255,255,")+Math.min(1,.2+s.r)+")";x.lineWidth=1+s.r*(fast?2.2:1);
+      x.beginPath();x.moveTo(cx+ca*tail*M,cy+sa*tail*M);x.lineTo(cx+ca*s.r*M,cy+sa*s.r*M);x.stroke();}
+  }
+  requestAnimationFrame(fr);
+  $("go").addEventListener("click",function(){if(t0)return;iw.classList.add("go");t0=performance.now();});
+})();
+updSnd();tourUI();applyStatic();buildLangs();
+})();
+</script>
+</body>
+</html>
